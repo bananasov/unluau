@@ -7,52 +7,51 @@ using Unluau.Deserializer.Models;
 using Unluau.Lifter;
 using Unluau.Lifter.Statements;
 
-namespace Unluau
+namespace Unluau;
+
+public class DecompilerOptions
 {
-    public class DecompilerOptions
+    public bool PerferStringInterpolation { get; set; } = true;
+    public bool VariableNameGuessing { get; set; }
+    public bool DescriptiveComments { get; set; }
+    public bool HeaderEnabled { get; set; } = true;
+    public bool InlineTableDefintions { get; set; } = false;
+    public bool RenameUpvalues { get; set; }
+    public string? Version { get; set; }
+    public OpCodeEncoding Encoding { get; set; }
+    public Output Output { get; set; } = new Output();
+    public ILogger Logger { get; set; } = new LoggerConfiguration().CreateLogger();
+}
+
+public class Decompiler
+{
+    private readonly DecompilerOptions _options;
+    private readonly Chunk _chunk;
+
+    public Guid Guid { get; private set; }
+
+    public Decompiler(Stream stream, DecompilerOptions options)
     {
-        public bool PerferStringInterpolation { get; set; } = true;
-        public bool VariableNameGuessing { get; set; }
-        public bool DescriptiveComments { get; set; }
-        public bool HeaderEnabled { get; set; } = true;
-        public bool InlineTableDefintions { get; set; } = false;
-        public bool RenameUpvalues { get; set; }
-        public string? Version { get; set; }
-        public OpCodeEncoding Encoding { get; set; }
-        public Output Output { get; set; } = new Output();
-        public ILogger Logger { get; set; } = new LoggerConfiguration().CreateLogger();
+        Log.Logger = options.Logger!;
+
+        _options = options;
+        _chunk = new BytecodeDeserializer(stream, options.Encoding).Deserialize();
+
+        Guid = Guid.NewGuid();
     }
 
-    public class Decompiler
+    public void Decompile()
     {
-        private readonly DecompilerOptions _options;
-        private readonly Chunk _chunk;
+        var lifter = new BytecodeLifter(_chunk, _options);
 
-        public Guid Guid { get; private set; }
+        OuterBlock program = lifter.LiftProgram();
 
-        public Decompiler(Stream stream, DecompilerOptions options)
-        {
-            Log.Logger = options.Logger!;
+        if (_options.HeaderEnabled)
+            _options.Output.WriteLine($"-- Unluau v{_options.Version} guid: {Guid}");
 
-            _options = options;
-            _chunk = new BytecodeDeserializer(stream, options.Encoding).Deserialize();
-
-            Guid = Guid.NewGuid();
-        }
-
-        public void Decompile()
-        {
-            var lifter = new BytecodeLifter(_chunk, _options);
-
-            OuterBlock program = lifter.LiftProgram();
-
-            if (_options.HeaderEnabled)
-                _options.Output.WriteLine($"-- Unluau v{_options.Version} guid: {Guid}");
-
-            program.Write(_options.Output);
-            _options.Output.Flush();
-        }
-
-        public string Dissasemble() => _chunk.ToString();
+        program.Write(_options.Output);
+        _options.Output.Flush();
     }
+
+    public string Dissasemble() => _chunk.ToString();
 }

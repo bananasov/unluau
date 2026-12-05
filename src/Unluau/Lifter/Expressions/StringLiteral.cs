@@ -36,6 +36,6 @@ public class StringLiteral : Expression, IComparable<string>
 
     public override string[] GetNames()
     {
-        return new[] { Value };
+        return [Value];
     }
 }

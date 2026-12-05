@@ -6,7 +6,7 @@ using Unluau.Utilities;
 
 namespace Unluau.Lifter.Expressions;
 
-public class BinaryExpression : Expression
+public class BinaryExpression(Expression left, BinaryExpression.BinaryOperation operation, Expression right) : Expression
 {
     public enum BinaryOperation
     {
@@ -27,16 +27,9 @@ public class BinaryExpression : Expression
         CompareLt
     }
 
-    public BinaryOperation Operation { get; set; }
-    public Expression Left { get; set; }
-    public Expression Right { get; set; }
-
-    public BinaryExpression(Expression left, BinaryOperation operation, Expression right)
-    {
-        Left = left;
-        Operation = operation;
-        Right = right;
-    }
+    public BinaryOperation Operation { get; set; } = operation;
+    public Expression Left { get; set; } = left;
+    public Expression Right { get; set; } = right;
 
     public override void Write(Output output)
     {
@@ -64,121 +57,61 @@ public class BinaryExpression : Expression
 
     public static int GetBinaryOperationPrescedence(BinaryOperation operation)
     {
-        switch (operation)
+        return operation switch
         {
-            case BinaryOperation.And:
-            case BinaryOperation.Or:
-                return 1;
-            case BinaryOperation.CompareNe:
-            case BinaryOperation.CompareEq:
-            case BinaryOperation.CompareGe:
-            case BinaryOperation.CompareGt:
-            case BinaryOperation.CompareLe:
-            case BinaryOperation.CompareLt:
-                return 2;
-            case BinaryOperation.Add:
-            case BinaryOperation.Subtract:
-                return 3;
-            case BinaryOperation.Mulitply:
-            case BinaryOperation.Divide:
-            case BinaryOperation.Modulus:
-                return 4;
-            case BinaryOperation.Concat:
-                return 5;
-            case BinaryOperation.Power:
-                return 6;
-            default:
-                return 0;
-        }
+            BinaryOperation.And or BinaryOperation.Or => 1,
+            BinaryOperation.CompareNe or BinaryOperation.CompareEq or BinaryOperation.CompareGe or BinaryOperation.CompareGt or BinaryOperation.CompareLe or BinaryOperation.CompareLt => 2,
+            BinaryOperation.Add or BinaryOperation.Subtract => 3,
+            BinaryOperation.Mulitply or BinaryOperation.Divide or BinaryOperation.Modulus => 4,
+            BinaryOperation.Concat => 5,
+            BinaryOperation.Power => 6,
+            _ => 0,
+        };
     }
 
     public static string BinaryOperationChar(BinaryOperation operation)
     {
-        switch (operation)
+        return operation switch
         {
-            case BinaryOperation.Add:
-                return "+";
-            case BinaryOperation.Subtract:
-                return "-";
-            case BinaryOperation.Mulitply:
-                return "*";
-            case BinaryOperation.Divide:
-                return "/";
-            case BinaryOperation.Modulus:
-                return "%";
-            case BinaryOperation.Power:
-                return "^";
-            case BinaryOperation.Concat:
-                return "...";
-            case BinaryOperation.CompareNe:
-                return "~=";
-            case BinaryOperation.CompareEq:
-                return "==";
-            case BinaryOperation.CompareGe:
-                return ">=";
-            case BinaryOperation.CompareGt:
-                return ">";
-            case BinaryOperation.CompareLe:
-                return "<=";
-            case BinaryOperation.CompareLt:
-                return "<";
-            case BinaryOperation.And:
-                return "and";
-            case BinaryOperation.Or:
-                return "or";
-        }
-
-        throw new DecompilerException(Stage.Lifter, "'BinaryOperationChar' got unexpected binary operation");
+            BinaryOperation.Add => "+",
+            BinaryOperation.Subtract => "-",
+            BinaryOperation.Mulitply => "*",
+            BinaryOperation.Divide => "/",
+            BinaryOperation.Modulus => "%",
+            BinaryOperation.Power => "^",
+            BinaryOperation.Concat => "...",
+            BinaryOperation.CompareNe => "~=",
+            BinaryOperation.CompareEq => "==",
+            BinaryOperation.CompareGe => ">=",
+            BinaryOperation.CompareGt => ">",
+            BinaryOperation.CompareLe => "<=",
+            BinaryOperation.CompareLt => "<",
+            BinaryOperation.And => "and",
+            BinaryOperation.Or => "or",
+            _ => throw new DecompilerException(Stage.Lifter, "'BinaryOperationChar' got unexpected binary operation"),
+        };
     }
 
     public static BinaryOperation GetBinaryOperation(OpCode code)
     {
-        switch (code)
+        return code switch
         {
-            case OpCode.ADDK:
-            case OpCode.ADD:
-                return BinaryOperation.Add;
-            case OpCode.SUBK:
-            case OpCode.SUB:
-                return BinaryOperation.Subtract;
-            case OpCode.MULK:
-            case OpCode.MUL:
-                return BinaryOperation.Mulitply;
-            case OpCode.DIVK:
-            case OpCode.DIV:
-                return BinaryOperation.Divide;
-            case OpCode.MODK:
-            case OpCode.MOD:
-                return BinaryOperation.Modulus;
-            case OpCode.POWK:
-            case OpCode.POW:
-                return BinaryOperation.Power;
-            case OpCode.CONCAT:
-                return BinaryOperation.Concat;
-            case OpCode.JUMPIFEQ:
-                return BinaryOperation.CompareNe;
-            case OpCode.JUMPIFNOTEQ:
-            case OpCode.JUMPXEQKNIL:
-            case OpCode.JUMPXEQKB:
-            case OpCode.JUMPXEQKN:
-            case OpCode.JUMPXEQKS:
-                return BinaryOperation.CompareEq;
-            case OpCode.JUMPIFLE:
-                return BinaryOperation.CompareGe;
-            case OpCode.JUMPIFLT:
-                return BinaryOperation.CompareGt;
-            case OpCode.JUMPIFNOTLE:
-                return BinaryOperation.CompareLe;
-            case OpCode.JUMPIFNOTLT:
-                return BinaryOperation.CompareLt;
-            case OpCode.ORK:
-            case OpCode.OR:
-                return BinaryOperation.Or;
-            case OpCode.ANDK:
-            case OpCode.AND:
-                return BinaryOperation.And;
-        }
-
-        throw new DecompilerException(Stage.Lifter, "'GetBinaryOperation' got unexpected operation code");
+            OpCode.ADDK or OpCode.ADD => BinaryOperation.Add,
+            OpCode.SUBK or OpCode.SUB => BinaryOperation.Subtract,
+            OpCode.MULK or OpCode.MUL => BinaryOperation.Mulitply,
+            OpCode.DIVK or OpCode.DIV => BinaryOperation.Divide,
+            OpCode.MODK or OpCode.MOD => BinaryOperation.Modulus,
+            OpCode.POWK or OpCode.POW => BinaryOperation.Power,
+            OpCode.CONCAT => BinaryOperation.Concat,
+            OpCode.JUMPIFEQ => BinaryOperation.CompareNe,
+            OpCode.JUMPIFNOTEQ or OpCode.JUMPXEQKNIL or OpCode.JUMPXEQKB or OpCode.JUMPXEQKN or OpCode.JUMPXEQKS => BinaryOperation.CompareEq,
+            OpCode.JUMPIFLE => BinaryOperation.CompareGe,
+            OpCode.JUMPIFLT => BinaryOperation.CompareGt,
+            OpCode.JUMPIFNOTLE => BinaryOperation.CompareLe,
+            OpCode.JUMPIFNOTLT => BinaryOperation.CompareLt,
+            OpCode.ORK or OpCode.OR => BinaryOperation.Or,
+            OpCode.ANDK or OpCode.AND => BinaryOperation.And,
+            _ => throw new DecompilerException(Stage.Lifter, "'GetBinaryOperation' got unexpected operation code"),
+        };
     }
 }

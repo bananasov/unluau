@@ -3,34 +3,20 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class TableLiteral : Expression
+public class TableLiteral(int size, bool isList) : Expression
 {
-    public sealed class Entry
+    public sealed class Entry(Expression key, Expression value)
     {
-        public Expression Key { get; set; }
-        public Expression Value { get; set; }
-
-        public Entry(Expression key, Expression value)
-        {
-            Key = key;
-            Value = value;
-        }
+        public Expression Key { get; set; } = key;
+        public Expression Value { get; set; } = value;
     }
 
-    public IList<Entry> Entries { get; set; }
-    public bool IsList { get; set; }
-    public bool IsDictionary { get; set; }
+    public IList<Entry> Entries { get; set; } = [with(size)];
+    public bool IsList { get; set; } = isList;
+    public bool IsDictionary { get; set; } = !isList;
 
     // Used for inlining table definitions
     public int MaxEntries { get; set; }
-
-    public TableLiteral(int size, bool isList)
-    {
-        Entries = new List<Entry>(size);
-
-        IsList = isList;
-        IsDictionary = !isList;
-    }
 
     public void AddEntry(Entry entry)
     {

@@ -3,12 +3,9 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class BooleanLiteral : Expression, IComparable<bool>
+public class BooleanLiteral(bool value) : Expression, IComparable<bool>
 {
-    public bool Value { get; protected set; }
-
-    public BooleanLiteral(bool value)
-        => Value = value;
+    public bool Value { get; protected set; } = value;
 
     public int CompareTo(bool other)
     {

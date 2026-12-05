@@ -3,15 +3,9 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class InterpolatedStringLiteral : StringLiteral
+public class InterpolatedStringLiteral(string value, IList<Expression> arguments) : StringLiteral(value)
 {
-    public IList<Expression> Arguments { get; set; }
-
-    public InterpolatedStringLiteral(string value, IList<Expression> arguments)
-        : base(value)
-    {
-        Arguments = arguments;
-    }
+    public IList<Expression> Arguments { get; set; } = arguments;
 
     public override void Write(Output output)
     {

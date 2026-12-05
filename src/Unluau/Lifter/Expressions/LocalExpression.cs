@@ -3,16 +3,10 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class LocalExpression : Expression
+public class LocalExpression(Expression expression, Decleration decleration) : Expression
 {
-    public Expression Expression { get; private set; }
-    public Decleration Decleration { get; set; }
-
-    public LocalExpression(Expression expression, Decleration decleration)
-    {
-        Expression = expression;
-        Decleration = decleration;
-    }
+    public Expression Expression { get; private set; } = expression;
+    public Decleration Decleration { get; set; } = decleration;
 
     public override void Write(Output output)
     {

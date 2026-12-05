@@ -3,18 +3,11 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class NameIndex : Expression
+public class NameIndex(Expression expression, string name, bool isSelf = false) : Expression
 {
-    public Expression Expression { get; set; }
-    public string Name { get; set; }
-    public bool IsSelf { get; set; }
-
-    public NameIndex(Expression expression, string name, bool isSelf = false)
-    {
-        Expression = expression;
-        Name = name;
-        IsSelf = isSelf;
-    }
+    public Expression Expression { get; set; } = expression;
+    public string Name { get; set; } = name;
+    public bool IsSelf { get; set; } = isSelf;
 
     public override void Write(Output output)
     {

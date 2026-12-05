@@ -3,12 +3,9 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class NumberLiteral : Expression, IComparable<double>
+public class NumberLiteral(double value) : Expression, IComparable<double>
 {
-    public double Value { get; protected set; }
-
-    public NumberLiteral(double value)
-        => Value = value;
+    public double Value { get; protected set; } = value;
 
     public override void Write(Output output)
     {

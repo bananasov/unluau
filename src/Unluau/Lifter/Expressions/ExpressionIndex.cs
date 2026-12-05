@@ -3,16 +3,10 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class ExpressionIndex : Expression
+public class ExpressionIndex(Expression expression, Expression index) : Expression
 {
-    public Expression Expression { get; set; }
-    public Expression Index { get; set; }
-
-    public ExpressionIndex(Expression expression, Expression index)
-    {
-        Expression = expression;
-        Index = index;
-    }
+    public Expression Expression { get; set; } = expression;
+    public Expression Index { get; set; } = index;
 
     public override void Write(Output output)
     {

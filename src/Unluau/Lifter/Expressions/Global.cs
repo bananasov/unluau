@@ -22,6 +22,6 @@ public class Global : Expression, IComparable<string>
 
     public override string[] GetNames()
     {
-        return new[] { Value };
+        return [Value];
     }
 }

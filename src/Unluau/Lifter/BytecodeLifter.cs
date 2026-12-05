@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
+using System.Numerics;
 using Serilog;
 using Unluau.Deserializer.Models;
 using Unluau.Lifter.Expressions;
@@ -150,6 +151,7 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         break;
                     }
                 case OpCode.FASTCALL:
+                case OpCode.CALLFB:
                 case OpCode.CALL:
                     {
                         Builtin? builtin = null;
@@ -198,6 +200,10 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                             block.AddStatement(call, pc);
                         else
                             registers.LoadRegister(instruction.A, call, block, pc);
+
+                        // CALLFB carries a feedback slot in its AUX word.
+                        if (properties.Code == OpCode.CALLFB)
+                            pc++;
                         break;
                     }
                 case OpCode.MOVE:
@@ -382,13 +388,24 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     }
                 case OpCode.DUPTABLE:
                     {
-                        TableConstant target = (TableConstant)function.Constants[instruction.D];
+                        Constant constant = function.Constants[instruction.D];
 
-                        TableLiteral tableLiteral = new TableLiteral(target.Value.Count, false);
+                        TableLiteral tableLiteral;
 
-                        if (options.InlineTableDefintions)
-                            tableLiteral.MaxEntries = target.Value.Count;
+                        if (constant is TableWithConstantsConstant withConstants)
+                        {
+                            // v7+: the table's keys and values are fully specified by the constant.
+                            tableLiteral = TableWithConstantsToLiteral(withConstants);
+                        }
+                        else
+                        {
+                            TableConstant target = (TableConstant)constant;
 
+                            tableLiteral = new TableLiteral(target.Value.Count, false);
+
+                            if (options.InlineTableDefintions)
+                                tableLiteral.MaxEntries = target.Value.Count;
+                        }
 
                         registers.LoadRegister(instruction.A, tableLiteral, block, pc);
                         break;
@@ -490,13 +507,13 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         }
 
                         // Check if the current instruction is a simple jump instruction
-                        if ((properties.Code == OpCode.JUMPIF || properties.Code == OpCode.JUMPIFNOT) && statement is IfElse)
+                        if ((properties.Code == OpCode.JUMPIF || properties.Code == OpCode.JUMPIFNOT) && statement is IfElse @else)
                         {
                             // These are the two instructions that are always used for `and` and `or` statements.
                             // We need to check if the register that the unary operator references is the same as
                             // the one being reassigned in the body of the if statement.
                             byte register = instruction.A;
-                            IfElse ifElse = (IfElse)statement;
+                            IfElse ifElse = @else;
 
                             // If our condition is a unary expression and the body of the if statement is a local assignment
                             // we can go on to check if the unary expression is referencing the same register as the local assignment.
@@ -580,6 +597,16 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         registers.LoadRegister(instruction.A, expression, block, pc, expression.Decleration.Type);
                         break;
                     }
+                case OpCode.SETUPVAL:
+                    {
+                        LocalExpression upvalue = function.Upvalues[instruction.B];
+
+                        block.AddStatement(new Assignment(upvalue, registers.GetExpression(instruction.A)!), pc);
+                        break;
+                    }
+                case OpCode.CLOSEUPVALS:
+                    // VM bookkeeping only; nothing to lift.
+                    break;
                 case OpCode.RETURN:
                     {
                         IList<Expression> expressions = [];
@@ -660,6 +687,16 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         pc += 2;
                         break;
                     }
+
+                // Fastcall optimizations. The following setup + CALL instructions lift the actual call.
+                case OpCode.FASTCALL1:
+                case OpCode.FASTCALL2:
+                case OpCode.FASTCALL2K:
+                case OpCode.FASTCALL3:
+                case OpCode.FASTPCALL:
+                    if (properties.HasAux)
+                        pc++;
+                    break;
 
                 // Instructions that require no code. We have them here so that there are no compiler warnings.
                 case OpCode.PREPVARARGS: break;
@@ -787,8 +824,29 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         NilConstant => new NilLiteral(),
         ImportConstant importConstant => ImportToGlobal(importConstant),
         VectorConstant vectorConstant => new VectorLiteral(vectorConstant.Value),
+        VectorDConstant vectorDConstant => new VectorLiteral(new Vector4(
+            (float)vectorDConstant.Value.X,
+            (float)vectorDConstant.Value.Y,
+            (float)vectorDConstant.Value.Z,
+            (float)vectorDConstant.Value.W)),
+        TableWithConstantsConstant tableWithConstants => TableWithConstantsToLiteral(tableWithConstants),
         _ => throw new DecompilerException(Stage.Lifter, "unexpected constant passed to 'ConstantToExpression'"),
     };
+
+    private static TableLiteral TableWithConstantsToLiteral(TableWithConstantsConstant constant)
+    {
+        TableLiteral literal = new(constant.Value.Count, false);
+
+        foreach (TableConstantEntry entry in constant.Value)
+        {
+            Expression key = ConstantToExpression(entry.Key);
+            Expression value = entry.Value is null ? new NumberLiteral(0) : ConstantToExpression(entry.Value);
+
+            literal.AddEntry(new TableLiteral.Entry(key, value));
+        }
+
+        return literal;
+    }
 
     private static Global ImportToGlobal(ImportConstant import)
     {

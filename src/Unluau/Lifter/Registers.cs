@@ -8,9 +8,9 @@ using static Unluau.Lifter.Declaration;
 
 namespace Unluau.Lifter;
 
-public class Registers
+public sealed class Registers
 {
-    public int Count { get; private set; } = 0;
+    public int Count { get; }
     public int Top { get; private set; }
     public bool ReassignOccupiedRegisters { get; set; } = false;
 
@@ -38,7 +38,7 @@ public class Registers
     {
         Count = registers.Count;
 
-        declerations = new Dictionary<int,Declaration>(registers.declerations);
+        declerations = new Dictionary<int, Declaration>(registers.declerations);
         expressions = new Dictionary<int, Expression>(registers.expressions);
         options = registers.options;
 
@@ -49,9 +49,7 @@ public class Registers
     {
         LocalExpression local = LoadTempRegister(register, expression, block, type);
 
-        var assignment = new LocalAssignment(local);
-
-        block.AddStatement(assignment, pc);
+        block.AddStatement(new LocalAssignment(local), pc);
     }
 
     // Literally just loads a register but doesn't create a local assignment for it. Mainly used for GETVARARGS
@@ -59,7 +57,7 @@ public class Registers
     {
         Declaration decleration = namer.CreateDecleration(register, expression, block, type, !options.VariableNameGuessing);
 
-        LocalExpression local = new LocalExpression(expression, decleration);
+        LocalExpression local = new(expression, decleration);
 
         SetDecleration(register, decleration);
         SetExpression(register, local);
@@ -79,53 +77,51 @@ public class Registers
         // TODO: Fix this horrendous code
         for (int i = 0; i < block.Statements.Count; i++)
         {
-            if (block.Statements[i] is LocalAssignment)
-            {
-                LocalAssignment assignment = block.Statements[i] as LocalAssignment;
+            if (block.Statements[i] is not LocalAssignment assignment)
+                continue;
 
-                if (assignment.TryGetVariable(out LocalExpression variable))
+            if (assignment.TryGetVariable(out LocalExpression variable))
+            {
+                if (variable.Decleration.Referenced == 1)
                 {
-                    if (variable.Decleration.Referenced == 1)
+                    block.Statements.RemoveAt(i);
+                    i--;
+                }
+                else if (declerations.ContainsKey(variable.Decleration.Register))
+                {
+                    // Update the ID of the variable
+                    switch (variable.Decleration.Type)
                     {
-                        block.Statements.RemoveAt(i);
-                        i--;
-                    }
-                    else if (declerations.ContainsKey(variable.Decleration.Register))
-                    {
-                        // Update the ID of the variable
-                        switch (variable.Decleration.Type)
-                        {
-                            case DeclarationType.Local:
-                                declerations[variable.Decleration.Register].Id = localsCount++;
-                                break;
-                            case DeclarationType.Upvalue:
-                                declerations[variable.Decleration.Register].Id = upvaluesCount++;
-                                break;
-                            case DeclarationType.Closure:
-                                declerations[variable.Decleration.Register].Id = closuresCount++;
-                                break;
-                        }
+                        case DeclarationType.Local:
+                            declerations[variable.Decleration.Register].Id = localsCount++;
+                            break;
+                        case DeclarationType.Upvalue:
+                            declerations[variable.Decleration.Register].Id = upvaluesCount++;
+                            break;
+                        case DeclarationType.Closure:
+                            declerations[variable.Decleration.Register].Id = closuresCount++;
+                            break;
                     }
                 }
-                else if (assignment.TryGetVariables(out ExpressionList expressions))
+            }
+            else if (assignment.TryGetVariables(out ExpressionList expressionList))
+            {
+                foreach (Expression? expression in expressionList.Expressions)
                 {
-                    foreach (Expression expression in expressions.Expressions)
+                    if (expression is LocalExpression local && declerations.ContainsKey(local.Decleration.Register))
                     {
-                        if (expression is LocalExpression local && declerations.ContainsKey(local.Decleration.Register))
+                        // Update the ID of the variable
+                        switch (local.Decleration.Type)
                         {
-                            // Update the ID of the variable
-                            switch (local.Decleration.Type)
-                            {
-                                case DeclarationType.Local:
-                                    declerations[local.Decleration.Register].Id = localsCount++;
-                                    break;
-                                case DeclarationType.Upvalue:
-                                    declerations[local.Decleration.Register].Id = upvaluesCount++;
-                                    break;
-                                case DeclarationType.Closure:
-                                    declerations[local.Decleration.Register].Id = closuresCount++;
-                                    break;
-                            }
+                            case DeclarationType.Local:
+                                declerations[local.Decleration.Register].Id = localsCount++;
+                                break;
+                            case DeclarationType.Upvalue:
+                                declerations[local.Decleration.Register].Id = upvaluesCount++;
+                                break;
+                            case DeclarationType.Closure:
+                                declerations[local.Decleration.Register].Id = closuresCount++;
+                                break;
                         }
                     }
                 }
@@ -140,98 +136,66 @@ public class Registers
 
     public void FreeRegister(int register, Block block)
     {
-        Declaration decleration;
-
-        if ((decleration = GetDecleration(register, false)) != null)
+        if (GetDecleration(register, false) is not null)
         {
-            /*if (decleration.Referenced == 1)
-                block.Statements.RemoveAt(decleration.Location);*/
             // Remove decleration and expression
             declerations.Remove(register);
             expressions.Remove(register);
         }
-
-        /*            // Remove decleration and expression
-                    declerations.Remove(register);
-                    expressions.Remove(register);*/
     }
 
     public void MoveRegister(int fromRegister, int toRegister)
     {
-        Declaration decleration = GetDecleration(fromRegister);
+        Declaration decleration = GetDecleration(fromRegister)!;
 
         SetDecleration(toRegister, decleration);
         SetExpression(toRegister, expressions[fromRegister]);
     }
 
-    public IList<Declaration> GetDeclerations()
+    public IList<Declaration> GetDeclerations() => declerations.Values.ToList();
+
+    public IDictionary<int, Declaration> GetDeclerationDict() => declerations;
+
+    public Declaration? GetDecleration(int register, bool reference = true)
     {
-        return declerations.Values.ToList();
-    }
+        if (!declerations.TryGetValue(register, out Declaration? decleration))
+            return null;
 
-    public IDictionary<int, Declaration> GetDeclerationDict()
-    {
-        return declerations;
-    }
+        if (reference)
+            decleration.Referenced++;
 
-    public Declaration GetDecleration(int register, bool reference = true)
-    {
-        if (declerations.ContainsKey(register))
-        {
-            var decleration = declerations[register];
+        SetDecleration(register, decleration);
 
-            if (reference)
-                decleration.Referenced++;
-
-            SetDecleration(register, decleration);
-
-            return decleration;
-        }
-
-        return null;
+        return decleration;
     }
 
     public bool IsEmpty(int register) => !(declerations.ContainsKey(register) && expressions.ContainsKey(register));
 
     public void SetDecleration(int register, Declaration decleration)
     {
-        if (declerations.ContainsKey(register))
-        {
-            declerations.Remove(register);
-        }
-
+        declerations.Remove(register);
         declerations.Add(register, decleration);
     }
 
-    public Expression GetExpression(int register, bool reference = true)
+    public Expression? GetExpression(int register, bool reference = true)
     {
-        Declaration decleration = GetDecleration(register, reference);
+        Declaration? decleration = GetDecleration(register, reference);
 
-        if (expressions.ContainsKey(register))
-        {
-            if (decleration != null)
-                ((LocalExpression)expressions[register]).Decleration = decleration;
-            return expressions[register];
-        }
+        if (!expressions.TryGetValue(register, out Expression? expression))
+            return null;
 
-        return null;
+        if (decleration is not null)
+            ((LocalExpression)expression).Decleration = decleration;
+
+        return expression;
     }
 
     public Expression GetExpressionValue(int register)
-    {
-        return ((LocalExpression)GetExpression(register, false)).Expression;
-    }
+        => ((LocalExpression)GetExpression(register, false)!).Expression;
 
     public Expression GetRefExpressionValue(int register)
-    {
-        return ((LocalExpression)GetExpression(register)).Expression;
-    }
+        => ((LocalExpression)GetExpression(register)!).Expression;
 
     public void SetExpression(int register, Expression expression)
-    {
-        if (expressions.ContainsKey(register))
-            expressions[register] = expression;
-        else
-            expressions.Add(register, expression);
-    }
+        => expressions[register] = expression;
 }

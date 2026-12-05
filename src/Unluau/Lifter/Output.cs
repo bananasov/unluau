@@ -3,21 +3,13 @@
 
 namespace Unluau.Lifter;
 
-public class Output(TextWriter writer)
+public sealed class Output(TextWriter writer)
 {
-    private readonly TextWriter writer = writer;
-
-    private int indentationLevel = 0;
     private int position = 0;
 
-    public int IndentationLevel {
-        get { return indentationLevel; }
-        set { indentationLevel = value; }
-    }
+    public int IndentationLevel { get; set; }
 
-    public int Position {
-        get { return position; }
-    }
+    public int Position => position;
 
     public bool SpaceChildren { get; set; }
 
@@ -25,15 +17,9 @@ public class Output(TextWriter writer)
         : this(Console.Out)
     { }
 
-    public void Indent()
-    {
-        indentationLevel += 3;
-    }
+    public void Indent() => IndentationLevel += 3;
 
-    public void Unindent()
-    {
-        indentationLevel -= 3;
-    }
+    public void Unindent() => IndentationLevel -= 3;
 
     public void Write(string value)
     {
@@ -51,25 +37,19 @@ public class Output(TextWriter writer)
         position = 0;
     }
 
-    public void WriteLine()
-    {
-        WriteLine(string.Empty);
-    }
+    public void WriteLine() => WriteLine(string.Empty);
 
     private void MoveCursor()
     {
-        if (position == 0)
+        if (position != 0)
+            return;
+
+        for (int i = 0; i < IndentationLevel; i++)
         {
-            for (int i = indentationLevel; i != 0; i--)
-            {
-                writer.Write(" ");
-                position++;
-            }
+            writer.Write(' ');
+            position++;
         }
     }
 
-    public void Flush()
-    {
-        writer.Flush();
-    }
+    public void Flush() => writer.Flush();
 }

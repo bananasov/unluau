@@ -7,30 +7,22 @@ using static Unluau.Lifter.Declaration;
 
 namespace Unluau.Lifter;
 
-public class NamerOptions
+public sealed class NamerOptions
 {
     public int NamingDepth { get; set; } = 1;
 }
 
-public class Namer(Registers registers)
+public sealed class Namer(Registers registers)
 {
-    private readonly Registers registers = registers;
-
     public Declaration CreateDecleration(int register, Expression expression, Block block, DeclarationType type, bool isRegular = true)
-    {
-        if (isRegular)
-            return createRegularDecleration(register, expression, block, type);
-
-        return createNamedDecleration(register, expression, block, type);
-    }
+        => isRegular
+            ? createRegularDecleration(register, expression, block, type)
+            : createNamedDecleration(register, expression, block, type);
 
     public void PurifyVariableNames()
     {
         foreach (KeyValuePair<int, Declaration> declPair in new Dictionary<int, Declaration>(registers.GetDeclerationDict()))
         {
-            if (declPair.Value is null)
-                continue;
-
             string name = declPair.Value.Name;
 
             if (!name.Contains("_v"))
@@ -43,31 +35,25 @@ public class Namer(Registers registers)
     }
 
     private static Declaration createRegularDecleration(int register, Expression expression, Block block, DeclarationType type)
-    {
-        if (expression is Closure)
-            return new Declaration(register, block.Statements.Count, DeclarationType.Closure);
-
-        return new Declaration(register, block.Statements.Count, type);
-    }
+        => expression is Closure
+            ? new Declaration(register, block.Statements.Count, DeclarationType.Closure)
+            : new Declaration(register, block.Statements.Count, type);
 
     private Declaration createNamedDecleration(int register, Expression expression, Block block, DeclarationType type)
     {
         string? name = getName(expression);
 
-        if (name != null)
-            return new Declaration(register, updateName(name), block.Statements.Count);
-
-        return createRegularDecleration(register, expression, block, type);
+        return name is not null
+            ? new Declaration(register, updateName(name), block.Statements.Count)
+            : createRegularDecleration(register, expression, block, type);
     }
 
     private static string? getName(Expression expression)
     {
-        NameIndex? nameIndex;
-        if ((nameIndex = expression as NameIndex) != null)
+        if (expression is NameIndex nameIndex)
             return nameIndex.Name;
 
-        FunctionCall? call;
-        if ((call = expression as FunctionCall) != null)
+        if (expression is FunctionCall call)
         {
             string[] names = call.GetNames();
 
@@ -82,12 +68,7 @@ public class Namer(Registers registers)
 
     private string updateName(string name)
     {
-        var matchList = registers.GetDeclerations()
-            .Where(d => d.Name.StartsWith(name + "_v"))
-            .ToList();
-
-        name += "_v" + matchList.Count;
-
-        return name;
+        int count = registers.GetDeclerations().Count(d => d.Name.StartsWith(name + "_v"));
+        return name + "_v" + count;
     }
 }

@@ -126,10 +126,10 @@ public enum BuiltinFunction : byte
     BUFFER_WRITEF64,
 }
 
-public class Builtin
+public sealed class Builtin
 {
-    public BuiltinFunction Function { get; set; }
-    public Expression Expression { get; set; }
+    public BuiltinFunction Function { get; }
+    public Expression Expression { get; }
 
     private Builtin(BuiltinFunction function, Expression expression)
     {
@@ -139,29 +139,22 @@ public class Builtin
 
     public static Builtin FromId(byte id)
     {
-        var function = (BuiltinFunction)id;
+        BuiltinFunction function = (BuiltinFunction)id;
 
         return new(function, ToExpression(function));
     }
 
     private static Expression ToExpression(BuiltinFunction function)
     {
-        switch (function)
-        {
-            case BuiltinFunction.VECTOR:
-                return new NameIndex(new Global("Vector3"), "new");
+        if (function is BuiltinFunction.VECTOR)
+            return new NameIndex(new Global("Vector3"), "new");
 
-            default:
-            {
-                string[] names = function.ToString().ToLower().Split('_');
+        string[] names = function.ToString().ToLower().Split('_');
+        Expression expression = new Global(names[0]);
 
-                Expression expression = new Global(names[0]);
+        for (int i = 1; i < names.Length; i++)
+            expression = new NameIndex(expression, names[i]);
 
-                for (int i = 1; i < names.Length; i++)
-                    expression = new NameIndex(expression, names[i]);
-
-                return expression;
-            }
-        }
+        return expression;
     }
 }

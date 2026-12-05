@@ -5,22 +5,22 @@ namespace Unluau.Lifter.Expressions;
 
 public sealed class ExpressionList(int count) : Expression
 {
-    public IList<Expression> Expressions { get; } = [with(count)];
+    public IList<Expression?> Expressions { get; } = [with(count)];
 
-    public void Append(Expression expression)
+    public void Append(Expression? expression)
         => Expressions.Add(expression);
 
     public override void Write(Output output)
     {
         for (int i = 0; i < Expressions.Count; ++i)
         {
-            if (Expressions[i] is null)
+            if (Expressions[i] is not { } expression)
                 continue;
 
             if (i != 0)
                 output.Write(", ");
 
-            Expressions[i].Write(output);
+            expression.Write(output);
         }
     }
 }

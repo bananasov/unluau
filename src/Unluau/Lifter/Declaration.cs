@@ -5,7 +5,7 @@ using Unluau.Deserializer.Models;
 
 namespace Unluau.Lifter;
 
-public class Declaration(int register, int location, Declaration.DeclarationType type)
+public sealed class Declaration(int register, int location, Declaration.DeclarationType type)
 {
     public static int LocalIdCounter = 0;
     public static int ClosureIdCounter = 0;
@@ -30,14 +30,15 @@ public class Declaration(int register, int location, Declaration.DeclarationType
                     DeclarationType.Local => $"var{Id}",
                     DeclarationType.Closure => $"fun{Id}",
                     DeclarationType.Upvalue => $"upval{Id}",
-                    _ => throw new Exception("Invalid DeclerationType")
+                    _ => throw new Exception("Invalid DeclarationType")
                 };
 
             return _name;
         }
     }
-    public int Register { get; set; } = register;
-    public int Location { get; private set; } = location;
+
+    public int Register { get; } = register;
+    public int Location { get; } = location;
     public int Referenced { get; set; } = 0;
     public DeclarationType Type { get; set; } = type;
     public int Id { get; set; } = type switch
@@ -45,7 +46,7 @@ public class Declaration(int register, int location, Declaration.DeclarationType
         DeclarationType.Local => LocalIdCounter++,
         DeclarationType.Closure => ClosureIdCounter++,
         DeclarationType.Upvalue => UpvalueIdCounter++,
-        _ => throw new Exception("Invalid DeclerationType")
+        _ => throw new Exception("Invalid DeclarationType")
     };
 
     public Declaration(LocalVariable localVariable) : this(localVariable.Slot, localVariable.Name, localVariable.StartPc)

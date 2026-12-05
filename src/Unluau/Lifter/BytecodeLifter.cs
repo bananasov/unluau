@@ -9,11 +9,8 @@ using Unluau.Utilities;
 
 namespace Unluau.Lifter;
 
-public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
+public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 {
-    private readonly Chunk chunk = chunk;
-    private readonly DecompilerOptions options = options;
-
     private enum CaptureType : byte
     {
         Value,
@@ -74,7 +71,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     {
                         Constant target = function.GetConstant(++pc);
 
-                        block.AddStatement(new Assignment(GetConstantAsGlobal(target), registers.GetExpression(instruction.A)), pc);
+                        block.AddStatement(new Assignment(GetConstantAsGlobal(target), registers.GetExpression(instruction.A)!), pc);
                         break;
                     }
                 case OpCode.GETIMPORT:
@@ -104,7 +101,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         string targetValue = (target as StringConstant)!.Value;
 
                         bool isNamecall = properties.Code == OpCode.NAMECALL;
-                        Expression nameExpression = registers.GetExpression(instruction.B);
+                        Expression nameExpression = registers.GetExpression(instruction.B)!;
 
                         Expression expression = new NameIndex(nameExpression, targetValue, isNamecall);
 
@@ -140,14 +137,14 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     }
                 case OpCode.GETTABLEN:
                     {
-                        ExpressionIndex index = new ExpressionIndex(registers.GetExpression(instruction.B), new NumberLiteral(instruction.C + 1));
+                        ExpressionIndex index = new ExpressionIndex(registers.GetExpression(instruction.B)!, new NumberLiteral(instruction.C + 1));
 
                         registers.LoadRegister(instruction.A, index, block, pc);
                         break;
                     }
                 case OpCode.GETTABLE:
                     {
-                        ExpressionIndex expressionIndex = new ExpressionIndex(registers.GetExpression(instruction.B), registers.GetExpression(instruction.C));
+                        ExpressionIndex expressionIndex = new ExpressionIndex(registers.GetExpression(instruction.B)!, registers.GetExpression(instruction.C)!);
 
                         registers.LoadRegister(instruction.A, expressionIndex, block, pc);
                         break;
@@ -166,16 +163,16 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
                         IList<Expression> arguments = [];
 
-                        Expression callFunction = builtin is null ? registers.GetExpression(instruction.A) : builtin!.Expression;
+                        Expression callFunction = builtin is null ? registers.GetExpression(instruction.A)! : builtin!.Expression;
 
                         int numArgs = instruction.B > 0 ? instruction.B : (registers.Top - instruction.A) + 1;
 
                         for (int slot = 1 + IsSelf(callFunction); slot < numArgs; ++slot)
                         {
                             int register = instruction.A + slot;
-                            Expression expression = registers.GetExpression(register);
+                            Expression? expression = registers.GetExpression(register);
 
-                            if (expression != null)
+                            if (expression is not null)
                             {
                                 arguments.Add(expression);
 
@@ -206,7 +203,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                 case OpCode.MOVE:
                     {
                         //Console.WriteLine($"{pc}, {function.DebugName}");
-                        var fromExpression = registers.GetExpression(instruction.B);
+                        Expression fromExpression = registers.GetExpression(instruction.B)!;
 
                         // If our target register is empty, then load into that register
                         if (registers.IsEmpty(instruction.A))
@@ -214,7 +211,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         else
                         {
                             // Now create the reassignment
-                            block.AddStatement(new Assignment(registers.GetExpression(instruction.A), fromExpression), pc);
+                            block.AddStatement(new Assignment(registers.GetExpression(instruction.A)!, fromExpression), pc);
                         }
                         break;
                     }
@@ -250,8 +247,8 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     {
                         //Console.WriteLine($"{properties.Code >= OpCode.ADDK}   {properties.Code}");
                         Expression right = (properties.Code >= OpCode.ADDK) ? ConstantToExpression(function.Constants[instruction.C])
-                            : registers.GetExpression(instruction.C);
-                        Expression left = registers.GetExpression(instruction.B);
+                            : registers.GetExpression(instruction.C)!;
+                        Expression left = registers.GetExpression(instruction.B)!;
 
                         // Get the equivalent binary operation for the opcode
                         BinaryExpression.BinaryOperation operation = BinaryExpression.GetBinaryOperation(properties.Code);
@@ -285,14 +282,14 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                 case OpCode.LENGTH:
                 case OpCode.MINUS:
                     {
-                        registers.LoadRegister(instruction.A, registers.GetExpression(instruction.B), block, pc);
+                        registers.LoadRegister(instruction.A, registers.GetExpression(instruction.B)!, block, pc);
                         break;
                     }
                 case OpCode.SETTABLEKS:
                     {
                         StringConstant target = (StringConstant)function.GetConstant(++pc);
-                        Expression table = registers.GetExpression(instruction.B);
-                        if (table == null || table is not LocalExpression)
+                        Expression? table = registers.GetExpression(instruction.B);
+                        if (table is not LocalExpression)
                         {
                             // Skip this instruction if table is null or not a LocalExpression
                             break;
@@ -308,21 +305,21 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
                             if (tableLiteral.MaxEntries > tableLiteral.Entries.Count)
                             {
-                                tableLiteral.AddEntry(new TableLiteral.Entry(GetConstantAsGlobal(target), registers.GetExpression(instruction.A)));
+                                tableLiteral.AddEntry(new TableLiteral.Entry(GetConstantAsGlobal(target), registers.GetExpression(instruction.A)!));
                                 break;
                             }
                         }
 
                         NameIndex nameIndex = new NameIndex(table, target.Value);
 
-                        block.AddStatement(new Assignment(nameIndex, registers.GetExpression(instruction.A)), pc);
+                        block.AddStatement(new Assignment(nameIndex, registers.GetExpression(instruction.A)!), pc);
                         break;
                     }
                 case OpCode.SETTABLE:
                     {
-                        Expression expression = registers.GetRefExpressionValue(instruction.C), value = registers.GetExpression(instruction.A);
-                        Expression table = registers.GetExpression(instruction.B, false);
-                        if (table == null || table is not LocalExpression)
+                        Expression expression = registers.GetRefExpressionValue(instruction.C), value = registers.GetExpression(instruction.A)!;
+                        Expression? table = registers.GetExpression(instruction.B, false);
+                        if (table is not LocalExpression)
                         {
                             break;
                         }
@@ -347,8 +344,8 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     }
                 case OpCode.SETTABLEN:
                     {
-                        ExpressionIndex index = new ExpressionIndex(registers.GetExpression(instruction.B), new NumberLiteral(instruction.C + 1));
-                        Expression value = registers.GetExpression(instruction.A);
+                        ExpressionIndex index = new ExpressionIndex(registers.GetExpression(instruction.B)!, new NumberLiteral(instruction.C + 1));
+                        Expression value = registers.GetExpression(instruction.A)!;
 
                         block.AddStatement(new Assignment(index, value), pc);
                         break;
@@ -478,11 +475,9 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                                     newRegisters = new Registers(registers);
                                     ifElse.ElseBody = LiftBlock(function, newRegisters, pc + 1, (pc += nextInstruction.D) + 1);
 
-                                    Block elseBodyBlock = ifElse.ElseBody as Block; // We know it has to be a block
-
                                     // Little optimization to include elseifs
-                                    if (elseBodyBlock.Statements.Count == 1 && elseBodyBlock.Statements[0] is IfElse)
-                                        ifElse.ElseBody = elseBodyBlock.Statements[0] as IfElse;
+                                    if (ifElse.ElseBody is Block { Statements: [IfElse elseIf] })
+                                        ifElse.ElseBody = elseIf;
                                     break;
                                 }
                             case OpCode.JUMPBACK:
@@ -558,7 +553,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                                 case CaptureType.Value:
                                     var type = options.RenameUpvalues ? Declaration.DeclarationType.Upvalue : Declaration.DeclarationType.Local;
 
-                                    expression = (LocalExpression)registers.GetExpression(capture.B);
+                                    expression = (LocalExpression)registers.GetExpression(capture.B)!;
                                     expression.Decleration.Type = type;
                                     break;
                                 case CaptureType.Upvalue:
@@ -592,7 +587,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         int numArgs = instruction.B > 0 ? instruction.B - 1 : registers.Top - instruction.A + 1;
 
                         for (int slot = 0; slot < numArgs; ++slot)
-                            expressions.Add(registers.GetExpression(instruction.A + slot));
+                            expressions.Add(registers.GetExpression(instruction.A + slot)!);
 
                         if (pc + 1 < function.Instructions.Count || expressions.Count > 0)
                             block.AddStatement(new Return(expressions), pc);
@@ -600,10 +595,10 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     }
                 case OpCode.FORNPREP:
                     {
-                        var limit = registers.GetExpression(instruction.A);
-                        var step = registers.GetExpression(instruction.A + 1);
+                        Expression limit = registers.GetExpression(instruction.A)!;
+                        Expression step = registers.GetExpression(instruction.A + 1)!;
 
-                        LocalExpression index = (LocalExpression)registers.GetExpression(instruction.A + 2);
+                        LocalExpression index = (LocalExpression)registers.GetExpression(instruction.A + 2)!;
 
                         foreach (var statement in block.Statements)
                         {
@@ -630,7 +625,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         // Fill expressions. We are assuming the following register format: generator, state, index
                         for (int register = instruction.A; register < 3; ++register)
                         {
-                            var expression = registers.GetExpression(register);
+                            Expression? expression = registers.GetExpression(register);
 
                             if (expression is not null && expression.GetValue() is NilLiteral)
                                 values.Append(null);
@@ -653,7 +648,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                             int register = count + 2 + instruction.A;
 
                             registers.LoadTempRegister(register, new NilLiteral(), block, Declaration.DeclarationType.Local);
-                            variables.Add(registers.GetDecleration(register));
+                            variables.Add(registers.GetDecleration(register)!);
                         }
 
                         // Lift the loop body into a block
@@ -688,23 +683,12 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
     }
 
     private static int IsSelf(Expression expression)
-    {
-        Expression? value = expression?.GetValue();
-
-        // Add null check here
-        if (value == null)
-            return 0;
-
-        if (value is NameIndex nameIndex)
-            return nameIndex.IsSelf ? 1 : 0;
-
-        return 0;
-    }
+        => expression.GetValue() is NameIndex { IsSelf: true } ? 1 : 0;
 
     private static BinaryExpression BuildConcat(Registers registers, int from, int to)
     {
-        Expression left = registers.GetExpression(from);
-        Expression right = (from + 1) == to ? registers.GetExpression(to) : BuildConcat(registers, from + 1, to);
+        Expression left = registers.GetExpression(from)!;
+        Expression right = (from + 1) == to ? registers.GetExpression(to)! : BuildConcat(registers, from + 1, to);
 
         return new BinaryExpression(left, BinaryExpression.BinaryOperation.Concat, right);
     }
@@ -716,15 +700,15 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         OpCode code = instruction.GetProperties().Code;
 
         if (code == OpCode.JUMPIF || code == OpCode.JUMPIFNOT)
-            return code == OpCode.JUMPIFNOT ? registers.GetExpression(instruction.A)
-                        : new UnaryExpression(registers.GetExpression(instruction.A), UnaryExpression.UnaryOperation.Not);
+            return code == OpCode.JUMPIFNOT ? registers.GetExpression(instruction.A)!
+                        : new UnaryExpression(registers.GetExpression(instruction.A)!, UnaryExpression.UnaryOperation.Not);
 
         auxUsed = true;
 
         BinaryExpression.BinaryOperation operation = BinaryExpression.GetBinaryOperation(code);
 
         if (operation == BinaryExpression.BinaryOperation.CompareGt || operation == BinaryExpression.BinaryOperation.CompareGe)
-            return new BinaryExpression(registers.GetExpression((int)aux.Value), operation, registers.GetExpression(instruction.A));
+            return new BinaryExpression(registers.GetExpression((int)aux.Value)!, operation, registers.GetExpression(instruction.A)!);
 
         Expression? right;
         if (operation == BinaryExpression.BinaryOperation.CompareEq && code != OpCode.JUMPIFEQ)
@@ -747,20 +731,15 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         else
             right = registers.GetExpression((int)aux.Value);
 
-        return new BinaryExpression(registers.GetExpression(instruction.A), operation, right);
+        return new BinaryExpression(registers.GetExpression(instruction.A)!, operation, right!);
     }
 
     private static Expression InvertCondition(Expression expression)
     {
         if (expression is UnaryExpression unary)
-        {
-            if (unary.Operation == UnaryExpression.UnaryOperation.Not)
-                return unary.Expression;
-        }
-        else
-            return new UnaryExpression(expression, UnaryExpression.UnaryOperation.Not);
+            return unary.Operation is UnaryExpression.UnaryOperation.Not ? unary.Expression : expression;
 
-        return expression;
+        return new UnaryExpression(expression, UnaryExpression.UnaryOperation.Not);
     }
 
     private Registers CreateRegisters(Function function)
@@ -795,50 +774,38 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         var expressions = new Dictionary<int, Expression>();
 
         foreach (KeyValuePair<int, Declaration> decleration in declerations)
-            expressions[decleration.Key] = new LocalExpression(null, decleration.Value);
+            expressions[decleration.Key] = new LocalExpression(null!, decleration.Value);
 
         return expressions;
     }
 
-    private static Expression ConstantToExpression(Constant constant)
+    private static Expression ConstantToExpression(Constant constant) => constant switch
     {
-        if (constant is StringConstant constant1)
-            return new StringLiteral(constant1.Value);
+        StringConstant stringConstant => new StringLiteral(stringConstant.Value),
+        NumberConstant numberConstant => new NumberLiteral(numberConstant.Value),
+        BoolConstant boolConstant => new BooleanLiteral(boolConstant.Value),
+        NilConstant => new NilLiteral(),
+        ImportConstant importConstant => ImportToGlobal(importConstant),
+        VectorConstant vectorConstant => new VectorLiteral(vectorConstant.Value),
+        _ => throw new DecompilerException(Stage.Lifter, "unexpected constant passed to 'ConstantToExpression'"),
+    };
 
-        if (constant is NumberConstant constant2)
-            return new NumberLiteral(constant2.Value);
+    private static Global ImportToGlobal(ImportConstant import)
+    {
+        IList<string> names = [with(import.Value.Count)];
 
-        if (constant is BoolConstant constant3)
-            return new BooleanLiteral(constant3.Value);
+        foreach (StringConstant stringConstant in import.Value)
+            names.Add(stringConstant.Value);
 
-        if (constant is NilConstant)
-            return new NilLiteral();
-
-        if (constant is ImportConstant)
-        {
-            var import = constant as ImportConstant;
-            IList<string> names = [with(import.Value.Count)];
-
-            foreach (StringConstant stringConstant in import.Value)
-                names.Add(stringConstant.Value);
-
-            return new Global(names);
-        }
-
-        if (constant is VectorConstant vector)
-        {
-            return new VectorLiteral(vector.Value);
-        }
-
-        throw new DecompilerException(Stage.Lifter, "unexpected constant passed to 'ConstantToExpression'");
+        return new Global(names);
     }
 
     private static Expression GetConstantAsGlobal(Constant constant)
     {
-        Expression expression;
+        Expression expression = ConstantToExpression(constant);
 
-        if ((expression = ConstantToExpression(constant)) is StringLiteral)
-            return new Global(((StringLiteral)expression).Value);
+        if (expression is StringLiteral stringLiteral)
+            return new Global(stringLiteral.Value);
 
         if (constant.Type != ConstantType.Import)
             throw new DecompilerException(Stage.Lifter, $"unable to get Import from constant of type \"{constant.Type}\"");

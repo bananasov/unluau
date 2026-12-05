@@ -14,7 +14,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
     private byte version, typesVersion;
     private readonly OpCodeEncoding encoding = encoding;
 
-    private const byte MinVesion = 3, MaxVersion = 6; // [3..6]
+    private const byte MinVersion = 3, MaxVersion = 6; // [3..6]
     private const byte TypeVersion = 1;
 
     public Chunk Deserialize()
@@ -28,8 +28,8 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
             throw new DecompilerException(Stage.Deserializer, reader.ReadASCII((int)(reader.Stream.Length - 1)));
 
         // Make sure we have a valid bytecode version (so in range)
-        if (version < MinVesion || version > MaxVersion)
-            throw new DecompilerException(Stage.Deserializer, $"Bytecode version mismatch, expected version {MinVesion}...{MaxVersion}, got {version}");
+        if (version < MinVersion || version > MaxVersion)
+            throw new DecompilerException(Stage.Deserializer, $"Bytecode version mismatch, expected version {MinVersion}...{MaxVersion}, got {version}");
 
         if (version >= 4)
             typesVersion = reader.ReadByte();

@@ -32,7 +32,7 @@ public class Decompiler
 
     public Decompiler(Stream stream, DecompilerOptions options)
     {
-        Log.Logger = options.Logger!;
+        Log.Logger = options.Logger;
 
         _options = options;
         _chunk = new BytecodeDeserializer(stream, options.Encoding).Deserialize();

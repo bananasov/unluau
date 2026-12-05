@@ -87,19 +87,19 @@ public sealed class Registers
                     block.Statements.RemoveAt(i);
                     i--;
                 }
-                else if (declerations.ContainsKey(variable.Decleration.Register))
+                else if (declerations.TryGetValue(variable.Decleration.Register, out var value))
                 {
                     // Update the ID of the variable
                     switch (variable.Decleration.Type)
                     {
                         case DeclarationType.Local:
-                            declerations[variable.Decleration.Register].Id = localsCount++;
+                            value.Id = localsCount++;
                             break;
                         case DeclarationType.Upvalue:
-                            declerations[variable.Decleration.Register].Id = upvaluesCount++;
+                            value.Id = upvaluesCount++;
                             break;
                         case DeclarationType.Closure:
-                            declerations[variable.Decleration.Register].Id = closuresCount++;
+                            value.Id = closuresCount++;
                             break;
                     }
                 }

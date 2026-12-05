@@ -1,6 +1,11 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
+using Serilog;
+using Unluau.Lifter.Expressions;
+using Unluau.Lifter.Statements;
+using Unluau.Utilities;
+
 namespace Unluau.Lifter;
 
 public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
@@ -77,7 +82,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
                     if (target.Value.Count > 1)
                     {
-                        Expression expression = new NameIndex(new Global(target.Value[0].Value), target.Value[1].Value);
+                        Expressions.Expression expression = new NameIndex(new Global(target.Value[0].Value), target.Value[1].Value);
 
                         if (target.Value.Count > 2)
                             expression = new NameIndex(expression, target.Value[2].Value);

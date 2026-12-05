@@ -53,7 +53,7 @@ public sealed class Registers
     }
 
     // Literally just loads a register but doesn't create a local assignment for it. Mainly used for GETVARARGS
-    public LocalExpression LoadTempRegister(int register, Expression expression, Block block, Declaration.DeclarationType type)
+    public LocalExpression LoadTempRegister(int register, Expression expression, Block block, DeclarationType type)
     {
         Declaration decleration = namer.CreateDecleration(register, expression, block, type, !options.VariableNameGuessing);
 
@@ -108,19 +108,19 @@ public sealed class Registers
             {
                 foreach (Expression? expression in expressionList.Expressions)
                 {
-                    if (expression is LocalExpression local && declerations.ContainsKey(local.Decleration.Register))
+                    if (expression is LocalExpression local && declerations.TryGetValue(local.Decleration.Register, out var value))
                     {
                         // Update the ID of the variable
                         switch (local.Decleration.Type)
                         {
                             case DeclarationType.Local:
-                                declerations[local.Decleration.Register].Id = localsCount++;
+                                value.Id = localsCount++;
                                 break;
                             case DeclarationType.Upvalue:
-                                declerations[local.Decleration.Register].Id = upvaluesCount++;
+                                value.Id = upvaluesCount++;
                                 break;
                             case DeclarationType.Closure:
-                                declerations[local.Decleration.Register].Id = closuresCount++;
+                                value.Id = closuresCount++;
                                 break;
                         }
                     }
@@ -152,7 +152,7 @@ public sealed class Registers
         SetExpression(toRegister, expressions[fromRegister]);
     }
 
-    public IList<Declaration> GetDeclerations() => declerations.Values.ToList();
+    public IList<Declaration> GetDeclerations() => [.. declerations.Values];
 
     public IDictionary<int, Declaration> GetDeclerationDict() => declerations;
 

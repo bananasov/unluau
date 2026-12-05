@@ -1,13 +1,6 @@
 // Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
 using Serilog;
 using Unluau.Deserializer.Models;
 using Unluau.Deserializer.Reader;
@@ -18,7 +11,7 @@ namespace Unluau.Deserializer;
 
 public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
 {
-    private readonly BytecodeReader reader = new BytecodeReader(stream);
+    private readonly BytecodeReader reader = new(stream);
     private byte version, typesVersion;
     private readonly OpCodeEncoding encoding = encoding;
 
@@ -65,7 +58,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
     {
         int size = reader.ReadInt32Compressed();
 
-        IList<string> strings = new List<string>(size);
+        IList<string> strings = [with(size)];
 
         Log.Debug($"Reading {size} strings from the string table");
 
@@ -101,7 +94,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
     {
         int size = reader.ReadInt32Compressed();
 
-        IList<Function> functions = new List<Function>(size);
+        IList<Function> functions = [with(size)];
 
         Log.Debug($"Reading {size} functions from main bytecode pool");
 
@@ -113,16 +106,17 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
 
     private Function ReadFunction(IList<Function> functions, IList<string> strings)
     {
-        Function function = new Function();
-
-        function.Id = functions.Count;
+        Function function = new Function
+        {
+            Id = functions.Count
+        };
 
         Log.Debug("Reading basic function prototype information");
 
         function.MaxStackSize = reader.ReadByte();
         function.Parameters = reader.ReadByte();
         function.MaxUpvalues = reader.ReadByte();
-        function.Upvalues = new List<LocalExpression>(function.MaxUpvalues);
+        function.Upvalues = [with(function.MaxUpvalues)];
         function.IsVararg = reader.ReadByte() == 1;
 
         if (version >= 4)
@@ -188,8 +182,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
     private IList<Instruction> ReadInstructions()
     {
         int size = reader.ReadInt32Compressed();
-
-        IList<Instruction> instructions = new List<Instruction>(size);
+        IList<Instruction> instructions = [with(size)];
 
         Log.Debug($"Reading {size} instructions from function prototype body");
 
@@ -214,8 +207,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
     private IList<Constant> ReadConstants(IList<string> strings)
     {
         int size = reader.ReadInt32Compressed();
-
-        IList<Constant> constants = new List<Constant>(size);
+        IList<Constant> constants = [with(size)];
 
         Log.Debug($"Reading {size} constants from function prototype body");
 
@@ -248,7 +240,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
                 uint id = reader.ReadUInt32();
                 int count = (int)(id >> 30);
 
-                IList<StringConstant> names = new List<StringConstant>(count);
+                IList<StringConstant> names = [with(count)];
 
                 if (count > 0)
                     names.Add((StringConstant)constants[(int)(id >> 20) & 1023]);
@@ -262,8 +254,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
                 return new ImportConstant(names);
             case ConstantType.Table:
                 int size = reader.ReadInt32Compressed();
-
-                IList<Constant> keys = new List<Constant>(size);
+                IList<Constant> keys = [with(size)];
 
                 while (keys.Count < size)
                     keys.Add(constants[reader.ReadInt32Compressed()]);
@@ -277,14 +268,12 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
 
         // Should never happen
         throw new DecompilerException(Stage.Deserializer, $"No constant returned for type ({constantType})");
-        return new NilConstant();
     }
 
     private IList<int> ReadFunctions()
     {
         int size = reader.ReadInt32Compressed();
-
-        IList<int> newFunctions = new List<int>(size);
+        IList<int> newFunctions = [with(size)];
 
         while (newFunctions.Count < size)
             newFunctions.Add(reader.ReadInt32Compressed());
@@ -301,13 +290,14 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
         {
             Log.Debug("Line information is enabled, reading.");
 
-            lineInfo = new LineInfo();
-
-            lineInfo.LineGapLog = reader.ReadByte();
+            lineInfo = new LineInfo
+            {
+                LineGapLog = reader.ReadByte()
+            };
 
             int intervals = ((instructions - 1) >> lineInfo.LineGapLog) + 1;
 
-            lineInfo.LineInfoList = new List<byte>(instructions);
+            lineInfo.LineInfoList = [with(instructions)];
 
             byte lastOffset = 0;
             while (lineInfo.LineInfoList.Count < instructions)
@@ -316,7 +306,7 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
                 lineInfo.LineInfoList.Add(lastOffset);
             }
 
-            lineInfo.AbsLineInfoList = new List<int>(instructions);
+            lineInfo.AbsLineInfoList = [with(instructions)];
 
             int lastLine = 0;
             while (lineInfo.AbsLineInfoList.Count < intervals)
@@ -343,24 +333,23 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
             debugInfo = new DebugInfo();
 
             int sizeVars = reader.ReadInt32Compressed();
-
-            IList<LocalVariable> localVariables = new List<LocalVariable>(sizeVars);
+            IList<LocalVariable> localVariables = [with(sizeVars)];
 
             while (localVariables.Count < sizeVars)
             {
-                LocalVariable variable = new LocalVariable();
-
-                variable.Name = ReadString(strings);
-                variable.StartPc = reader.ReadInt32Compressed();
-                variable.EndPc = reader.ReadInt32Compressed();
-                variable.Slot = reader.ReadByte();
+                LocalVariable variable = new LocalVariable
+                {
+                    Name = ReadString(strings),
+                    StartPc = reader.ReadInt32Compressed(),
+                    EndPc = reader.ReadInt32Compressed(),
+                    Slot = reader.ReadByte()
+                };
 
                 localVariables.Add(variable);
             }
 
             int sizeUpvals = reader.ReadInt32Compressed();
-
-            IList<string> upvalues = new List<string>(sizeUpvals);
+            IList<string> upvalues = [with(sizeUpvals)];
 
             while (upvalues.Count < sizeUpvals)
                 upvalues.Add(ReadString(strings));

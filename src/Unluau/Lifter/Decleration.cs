@@ -18,7 +18,7 @@ public class Decleration
         Upvalue
     }
 
-    private string? _name;
+    private readonly string? _name;
 
     public string Name
     {

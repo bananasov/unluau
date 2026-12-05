@@ -1,11 +1,6 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Unluau.Lifter.Expressions;
 using Unluau.Lifter.Statements;
 using static Unluau.Lifter.Decleration;
@@ -17,16 +12,11 @@ public class NamerOptions
     public int NamingDepth { get; set; } = 1;
 }
 
-public class Namer
+public class Namer(Registers registers)
 {
-    private static int _closureCount = 1;
+    private static readonly int _closureCount = 1;
 
-    private Registers registers;
-
-    public Namer(Registers registers)
-    {
-        this.registers = registers;
-    }
+    private readonly Registers registers = registers;
 
     public Decleration CreateDecleration(int register, Expression expression, Block block, DeclerationType type, bool isRegular = true)
     {

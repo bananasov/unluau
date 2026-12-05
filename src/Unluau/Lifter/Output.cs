@@ -1,18 +1,11 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Unluau.Lifter;
 
-public class Output
+public class Output(TextWriter writer)
 {
-    private TextWriter writer;
+    private readonly TextWriter writer = writer;
 
     private int indentationLevel = 0;
     private int position = 0;
@@ -27,9 +20,6 @@ public class Output
     }
 
     public bool SpaceChildren { get; set; }
-
-    public Output(TextWriter writer)
-        => this.writer = writer;
 
     public Output()
         : this(Console.Out)

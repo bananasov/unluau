@@ -14,10 +14,10 @@ public class Registers
     public int Top { get; private set; }
     public bool ReassignOccupiedRegisters { get; set; } = false;
 
-    private IDictionary<int, Decleration> declerations;
-    private IDictionary<int, Expression> expressions;
-    private Namer namer;
-    private DecompilerOptions options;
+    private readonly IDictionary<int, Decleration> declerations;
+    private readonly IDictionary<int, Expression> expressions;
+    private readonly Namer namer;
+    private readonly DecompilerOptions options;
 
     public Registers(Function function, IDictionary<int, Decleration> declerations, IDictionary<int, Expression> expressions, DecompilerOptions options)
     {

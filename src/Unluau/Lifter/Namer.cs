@@ -14,8 +14,6 @@ public class NamerOptions
 
 public class Namer(Registers registers)
 {
-    private static readonly int _closureCount = 1;
-
     private readonly Registers registers = registers;
 
     public Declaration CreateDecleration(int register, Expression expression, Block block, DeclarationType type, bool isRegular = true)
@@ -38,13 +36,13 @@ public class Namer(Registers registers)
             if (!name.Contains("_v"))
                 continue;
 
-            string realName = name.Split(new string[] { "_v" }, StringSplitOptions.None)[0];
+            string realName = name.Split("_v", StringSplitOptions.None)[0];
 
             registers.SetDecleration(declPair.Key, new Declaration(declPair.Value.Register, updateName(realName), declPair.Value.Location));
         }
     }
 
-    private Declaration createRegularDecleration(int register, Expression expression, Block block, DeclarationType type)
+    private static Declaration createRegularDecleration(int register, Expression expression, Block block, DeclarationType type)
     {
         if (expression is Closure)
             return new Declaration(register, block.Statements.Count, DeclarationType.Closure);
@@ -62,7 +60,7 @@ public class Namer(Registers registers)
         return createRegularDecleration(register, expression, block, type);
     }
 
-    private string? getName(Expression expression)
+    private static string? getName(Expression expression)
     {
         NameIndex? nameIndex;
         if ((nameIndex = expression as NameIndex) != null)

@@ -383,6 +383,78 @@ public enum OpCode : byte
     // C: constant table index (0..255)
     IDIVK,
 
+    // Atom-based userdata field access acceleration
+    // These are equivalent to their GETTABLEKS/SETTABLEKS/NAMECALL counterparts, except tailored towards userdata field accesses
+    // If the user has registered metamethods for a userdata tag, callbacks will be called by these instructions
+    // NOTE: it uses only lower 2 bytes in AUX for constant index. Higher bytes are used for runtime cache.
+    GETUDATAKS,
+    SETUDATAKS,
+    NAMECALLUDATA,
+
+    // NEWCLASSMEMBER: register this method on a class object.
+    // A: source register of class
+    // B: member visibility, see LuauClassMemberVisibility
+    // C: initial value of this member. currently must be a function.
+    // AUX: If method is public, the name of this member as a constant string. If private, the bottom 8 bits contain the private method index, and the upper 24 bits are reserved.
+    NEWCLASSMEMBER,
+
+    // CALLFB: call specified function with collecting runtime stats in a feedback slot
+    // A: register where the function object lives, followed by arguments; results are placed starting from the same register
+    // B: argument count + 1, or 0 to preserve all arguments up to top (MULTRET)
+    // C: result count + 1, or 0 to preserve all values and adjust top (MULTRET)
+    // AUX: feedback slot id. 0xFFFFFFFF - sealed
+    CALLFB,
+
+    // CMPPROTO: check if a register contains a closure with a specified Luau function proto id
+    // A: closure register
+    // D: jump offset if proto doesn't match
+    // AUX: proto id
+    CMPPROTO,
+
+    // FASTPCALL: perform a fastcall of a built-in protected call function
+    // A: protected function id (0 - pcall, 1 - xpcall)
+    // B: number of explicit arguments before a variadic tail
+    // C: jump offset to get to following CALL
+    FASTPCALL,
+
+    // NEWCLASS: reify a class object
+    // A: target register of class
+    // B: source register of superclass, or 0xFF if no superclass
+    // C: bottom bit is 1 if the class is open, else 0; upper 7 bits are reserved
+    // AUX: constant table index of unreified class object
+    NEWCLASS,
+
+    // CONSTRUCT: duplicate table to ra using the constant table template specified in the feedback slot. if rb is a class with default constructor and duplicated table matches shape required by the class, creates an object using class's default constructor
+    // A: target register
+    // B: register that is likely to hold a class
+    // C: reserved
+    // AUX: feedback slot id
+    CONSTRUCT,
+
+    // FINCONSTRUCT: checks if object construction initiated by a preceding CONSTRUCT succeeded and either finishes result placement or fallbacks to a CALL instruction
+    // Note that FINCONSTRUCT will read the actual call arguments, such as argument/result registers and counts, from the CALL instruction
+    // A: source register
+    // B: reserved
+    // C: jump offset to get to following CALL
+    FINCONSTRUCT,
+
+    // GETPRIVATEFIELD: retrieve the value of a private field from a class instance or its class
+    // A: target register of field value
+    // B: source register with class instance or class object
+    // C: upvalue index with expected class of instance or class object
+    // AUX: bottom 8 bits contain private field offset.
+    //      bit 9 is 1 if the field is static, else 0;
+    //      bit 10 is 1 if retrieval is for a namecall, else 0;
+    //      remaining 22 bits are reserved
+    GETPRIVATEFIELD,
+
+    // SETPRIVATEFIELD: set the value of a private field on a class instance
+    // A: source register of field value
+    // B: source register with class instance
+    // C: upvalue index with expected class of instance
+    // AUX: bottom 8 bits contain private field offset. remaining 24 bits are reserved
+    SETPRIVATEFIELD,
+
     // Enum entry for number of opcodes, not a valid opcode by itself!
     COUNT
 }
@@ -485,5 +557,17 @@ public sealed class OpProperties(OpCode code, OpMode mode, bool hasAux = false)
         { OpCode.JUMPXEQKS, new OpProperties(OpCode.JUMPXEQKS, OpMode.iAD, true) },
         { OpCode.IDIV, new OpProperties(OpCode.IDIV, OpMode.iABC, false) },
         { OpCode.IDIVK, new OpProperties(OpCode.IDIVK, OpMode.iABC, false) },
+        { OpCode.GETUDATAKS, new OpProperties(OpCode.GETUDATAKS, OpMode.iABC, true) },
+        { OpCode.SETUDATAKS, new OpProperties(OpCode.SETUDATAKS, OpMode.iABC, true) },
+        { OpCode.NAMECALLUDATA, new OpProperties(OpCode.NAMECALLUDATA, OpMode.iABC, true) },
+        { OpCode.NEWCLASSMEMBER, new OpProperties(OpCode.NEWCLASSMEMBER, OpMode.iABC, true) },
+        { OpCode.CALLFB, new OpProperties(OpCode.CALLFB, OpMode.iABC, true) },
+        { OpCode.CMPPROTO, new OpProperties(OpCode.CMPPROTO, OpMode.iAD, true) },
+        { OpCode.FASTPCALL, new OpProperties(OpCode.FASTPCALL, OpMode.iABC) },
+        { OpCode.NEWCLASS, new OpProperties(OpCode.NEWCLASS, OpMode.iABC, true) },
+        { OpCode.CONSTRUCT, new OpProperties(OpCode.CONSTRUCT, OpMode.iABC, true) },
+        { OpCode.FINCONSTRUCT, new OpProperties(OpCode.FINCONSTRUCT, OpMode.iABC) },
+        { OpCode.GETPRIVATEFIELD, new OpProperties(OpCode.GETPRIVATEFIELD, OpMode.iABC, true) },
+        { OpCode.SETPRIVATEFIELD, new OpProperties(OpCode.SETPRIVATEFIELD, OpMode.iABC, true) },
     };
 }

@@ -14,8 +14,8 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
     private byte version, typesVersion;
     private readonly OpCodeEncoding encoding = encoding;
 
-    private const byte MinVersion = 3, MaxVersion = 6; // [3..6]
-    private const byte TypeVersion = 1;
+    private const byte MinVersion = 3, MaxVersion = 14; // [3..14] plus experimental 100
+    private const byte ClassesVersion = 100;
 
     public Chunk Deserialize()
     {
@@ -27,9 +27,9 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
         if (version == 0)
             throw new DecompilerException(Stage.Deserializer, reader.ReadASCII((int)(reader.Stream.Length - 1)));
 
-        // Make sure we have a valid bytecode version (so in range)
-        if (version < MinVersion || version > MaxVersion)
-            throw new DecompilerException(Stage.Deserializer, $"Bytecode version mismatch, expected version {MinVersion}...{MaxVersion}, got {version}");
+        // Make sure we have a valid bytecode version (so in range, or the experimental classes version)
+        if ((version < MinVersion || version > MaxVersion) && version != ClassesVersion)
+            throw new DecompilerException(Stage.Deserializer, $"Bytecode version mismatch, expected version {MinVersion}...{MaxVersion} or {ClassesVersion}, got {version}");
 
         if (version >= 4)
             typesVersion = reader.ReadByte();
@@ -98,13 +98,20 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
         Log.Debug($"Reading {size} functions from main bytecode pool");
 
         while (functions.Count < size)
+        {
+            int protoSize = 0;
+
             if (version >= 12)
-            {
-                // prototype/function size
-                _ = reader.ReadInt32Compressed();
-            }
+                protoSize = reader.ReadInt32Compressed();
+
+            long protoStart = reader.Position;
 
             functions.Add(ReadFunction(functions, strings));
+
+            // v12+ prefixes each proto with its byte size; skip any trailing bytes we don't understand.
+            if (version >= 12)
+                reader.Position = protoStart + protoSize;
+        }
 
         return functions;
     }
@@ -122,52 +129,14 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
         function.Parameters = reader.ReadByte();
         function.MaxUpvalues = reader.ReadByte();
         function.Upvalues = [with(function.MaxUpvalues)];
-        function.IsVararg = reader.ReadByte() == 1;
+        function.IsVararg = reader.ReadByte() != 0;
 
         if (version >= 4)
         {
             function.Flags = reader.ReadByte();
-            //Log.Debug(reader.Stream.Position.ToString());
+
             int typesSize = reader.ReadInt32Compressed();
-            reader.Position += typesSize;
-            //Log.Debug(reader.Stream.Position.ToString());
-            if (typesVersion == 1)
-            {
-
-
-                if (typesSize > 0 && typesVersion == TypeVersion)
-                {
-                    //function.Types = reader.ReadBytes(typesSize);
-
-                    /*int headersize = typesSize > 127 ? 4 : 3;
-                    int[] typeinfo = new int[headersize + typesSize];
-                    function.Types = typeinfo;
-
-                    if (headersize == 4)
-                    {
-                        function.Types[0] = (typesSize & 127);
-                        function.Types[1] = typesSize >> 7;
-                        function.Types[2] = 0;
-                        function.Types[3] = 0;
-                    }
-                    else
-                    {
-                        function.Types[0] = typesSize;
-                        function.Types[1] = 0;
-                        function.Types[2] = 0;
-                    }*/
-
-
-                    // Todo: remove these retarded assert function defs
-                    //Debug.Assert(typesSize == 2 + function.Parameters);
-                    //Debug.Assert(function.Types[0] == (int)BytecodeTypes.Function);
-                    //Debug.Assert(function.Types[1] == function.Parameters);
-                }
-            }
-            /*else if (typesVersion == 2 || typesVersion == 3)
-            {
-
-            }*/
+            function.Types = reader.ReadBytes(typesSize);
         }
 
         function.Instructions = ReadInstructions();
@@ -180,6 +149,12 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
 
         function.LineInfo = ReadLineInfo(function.Instructions.Count);
         function.DebugInfo = ReadDebugInfo(strings);
+
+        if (version >= 11)
+            function.Feedback = ReadFeedback();
+
+        if (version >= 12 && (function.Flags & (byte)ProtoFlags.Inlinable) != 0)
+            function.Cost = reader.ReadUInt64Compressed();
 
         return function;
     }
@@ -407,5 +382,32 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
             Log.Debug("Debug information is disabled, skipping.");
 
         return debugInfo;
+    }
+
+    private IList<FeedbackSlot> ReadFeedback()
+    {
+        int size = reader.ReadInt32Compressed();
+        IList<FeedbackSlot> feedback = [with(size)];
+
+        Log.Debug($"Reading {size} feedback slot(s) from function prototype body");
+
+        while (feedback.Count < size)
+        {
+            FeedbackSlotKind kind = (FeedbackSlotKind)reader.ReadByte();
+
+            switch (kind)
+            {
+                case FeedbackSlotKind.CallTarget:
+                    feedback.Add(new FeedbackSlot { Kind = kind, Pc = reader.ReadInt32Compressed() });
+                    break;
+                case FeedbackSlotKind.Construct:
+                    feedback.Add(new FeedbackSlot { Kind = kind, Shape = reader.ReadInt32Compressed() });
+                    break;
+                default:
+                    throw new DecompilerException(Stage.Deserializer, $"Unknown feedback slot kind ({kind})");
+            }
+        }
+
+        return feedback;
     }
 }

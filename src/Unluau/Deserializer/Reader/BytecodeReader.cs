@@ -93,6 +93,26 @@ public class BytecodeReader(Stream stream)
     public int ReadInt32Compressed() => (int)ReadUInt32Compressed();
 
     /// <summary>
+    /// Reads a compressed unsigned 64 bit integer.
+    /// </summary>
+    public ulong ReadUInt64Compressed()
+    {
+        ulong result = 0;
+        int shift = 0;
+
+        byte b;
+
+        do
+        {
+            b = ReadByte();
+            result |= (ulong)(b & 0x7F) << shift;
+            shift += 7;
+        } while ((b & 0x80) > 0);
+
+        return result;
+    }
+
+    /// <summary>
     /// Reads a one-byte unsigned integer.
     /// </summary>
     public byte ReadByte() => Reader.ReadByte();

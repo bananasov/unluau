@@ -6,6 +6,33 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Deserializer.Models;
 
+[Flags]
+public enum ProtoFlags : byte
+{
+    NativeModule = 1 << 0,
+    NativeCold = 1 << 1,
+    NativeFunction = 1 << 2,
+    Inlinable = 1 << 3,
+    UsesExport = 1 << 4
+}
+
+public enum FeedbackSlotKind : byte
+{
+    CallTarget = 0,
+    Construct = 1
+}
+
+public sealed class FeedbackSlot
+{
+    public FeedbackSlotKind Kind { get; init; }
+
+    /// <summary>Word index of the associated CALLFB (only for <see cref="FeedbackSlotKind.CallTarget"/>).</summary>
+    public int Pc { get; init; }
+
+    /// <summary>Constant index of the class shape (only for <see cref="FeedbackSlotKind.Construct"/>).</summary>
+    public int Shape { get; init; }
+}
+
 public sealed class Function
 {
     public int Id { get; set; }
@@ -23,6 +50,8 @@ public sealed class Function
     public IList<int> Functions { get; set; } = [];
     public LineInfo? LineInfo { get; set; }
     public DebugInfo? DebugInfo { get; set; }
+    public IList<FeedbackSlot> Feedback { get; set; } = [];
+    public ulong Cost { get; set; }
 
     public IList<Function> GlobalFunctions { get; set; } = [];
 

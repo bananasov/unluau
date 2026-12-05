@@ -3,10 +3,7 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class Vararg : Expression
+public sealed class Vararg : Expression
 {
-    public override void Write(Output output)
-    {
-        output.Write("...");
-    }
+    public override void Write(Output output) => output.Write("...");
 }

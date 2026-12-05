@@ -3,16 +3,16 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class LocalExpression(Expression expression, Decleration decleration) : Expression
+public sealed class LocalExpression(Expression expression, Decleration decleration) : Expression
 {
-    public Expression Expression { get; private set; } = expression;
+    public Expression Expression { get; } = expression;
     public Decleration Decleration { get; set; } = decleration;
 
     public override void Write(Output output)
     {
         if (Decleration.Referenced != 1)
             output.Write(Decleration.Name);
-        else if (Expression != null)
+        else if (Expression is not null)
         {
             if (Expression is Closure)
                 output.Write("function");
@@ -24,10 +24,5 @@ public class LocalExpression(Expression expression, Decleration decleration) : E
     }
 
     public override string[] GetNames()
-    {
-        if (Expression is null)
-            return new string[] { Decleration.Name };
-
-        return Expression.GetNames();
-    }
+        => Expression is null ? [Decleration.Name] : Expression.GetNames();
 }

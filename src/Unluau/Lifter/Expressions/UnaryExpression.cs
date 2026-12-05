@@ -5,7 +5,7 @@ using Unluau.Utilities;
 
 namespace Unluau.Lifter.Expressions;
 
-public class UnaryExpression(Expression expression, UnaryExpression.UnaryOperation operation) : Expression
+public sealed class UnaryExpression(Expression expression, UnaryExpression.UnaryOperation operation) : Expression
 {
     public enum UnaryOperation
     {
@@ -14,27 +14,24 @@ public class UnaryExpression(Expression expression, UnaryExpression.UnaryOperati
         Minus
     }
 
-    public UnaryOperation Operation { get; set; } = operation;
-    public Expression Expression { get; set; } = expression;
+    public UnaryOperation Operation { get; } = operation;
+    public Expression Expression { get; } = expression;
 
     public override void Write(Output output)
     {
         output.Write(UnaryOperationString(Operation));
 
-        if (Operation == UnaryOperation.Not)
+        if (Operation is UnaryOperation.Not)
             output.Write(" ");
 
         Expression.Write(output);
     }
 
-    public static string UnaryOperationString(UnaryOperation operation)
+    public static string UnaryOperationString(UnaryOperation operation) => operation switch
     {
-        return operation switch
-        {
-            UnaryOperation.Len => "#",
-            UnaryOperation.Minus => "-",
-            UnaryOperation.Not => "not",
-            _ => throw new DecompilerException(Stage.Lifter, "'UnaryOperationString' recieved unhandled operation type"),
-        };
-    }
+        UnaryOperation.Len => "#",
+        UnaryOperation.Minus => "-",
+        UnaryOperation.Not => "not",
+        _ => throw new DecompilerException(Stage.Lifter, "'UnaryOperationString' recieved unhandled operation type"),
+    };
 }

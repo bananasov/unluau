@@ -3,25 +3,23 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class TableLiteral(int size, bool isList) : Expression
+public sealed class TableLiteral(int size, bool isList) : Expression
 {
-    public sealed class Entry(Expression key, Expression value)
+    public sealed class Entry(Expression? key, Expression value)
     {
-        public Expression Key { get; set; } = key;
-        public Expression Value { get; set; } = value;
+        public Expression? Key { get; } = key;
+        public Expression Value { get; } = value;
     }
 
-    public IList<Entry> Entries { get; set; } = [with(size)];
-    public bool IsList { get; set; } = isList;
-    public bool IsDictionary { get; set; } = !isList;
+    public IList<Entry> Entries { get; } = [with(size)];
+    public bool IsList { get; } = isList;
+    public bool IsDictionary { get; } = !isList;
 
     // Used for inlining table definitions
     public int MaxEntries { get; set; }
 
     public void AddEntry(Entry entry)
-    {
-        Entries.Add(entry);
-    }
+        => Entries.Add(entry);
 
     public override void Write(Output output)
     {
@@ -49,20 +47,22 @@ public class TableLiteral(int size, bool isList) : Expression
             if (itemsOnNewline)
                 output.WriteLine();
 
-            if (entry.Key != null)
+            if (entry.Key is { } key)
             {
-                if (entry.Key is NumberLiteral)
+                switch (key)
                 {
-                    output.Write("[");
-                    entry.Key.Write(output);
-                    output.Write("]");
+                    case NumberLiteral:
+                        output.Write("[");
+                        key.Write(output);
+                        output.Write("]");
+                        break;
+                    case StringLiteral stringKey:
+                        output.Write(stringKey.Value);
+                        break;
+                    default:
+                        key.Write(output);
+                        break;
                 }
-                else if (entry.Key is StringLiteral)
-                {
-                    output.Write((entry.Key as StringLiteral).Value);
-                }
-                else
-                    entry.Key.Write(output);
 
                 output.Write(" = ");
             }

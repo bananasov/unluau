@@ -5,37 +5,26 @@ namespace Unluau.Lifter.Expressions;
 
 public class StringLiteral : Expression, IComparable<string>
 {
-    private string? _value;
-    public string Value {
-        get => _value!;
-        set {
-            _value = value;
-
-            _value = _value.Replace("\n", "\\n");
-            _value = _value.Replace("\a", "\\a");
-            _value = _value.Replace("\b", "\\b");
-            _value = _value.Replace("\f", "\\f");
-            _value = _value.Replace("\r", "\\r");
-            _value = _value.Replace("\t", "\\t");
-            _value = _value.Replace("\v", "\\v");
-
-            _value = _value.Replace("\"", "\\\"");
-            _value = _value.Replace("\'", "\\'");
-        }
-    }
+    public string Value { get; }
 
     public StringLiteral(string value)
-        => Value = value;
+        => Value = Escape(value);
+
+    private static string Escape(string value) => value
+        .Replace("\n", "\\n")
+        .Replace("\a", "\\a")
+        .Replace("\b", "\\b")
+        .Replace("\f", "\\f")
+        .Replace("\r", "\\r")
+        .Replace("\t", "\\t")
+        .Replace("\v", "\\v")
+        .Replace("\"", "\\\"")
+        .Replace("\'", "\\'");
 
     public override void Write(Output output)
-    {
-        output.Write($"\"{Value}\"");
-    }
+        => output.Write($"\"{Value}\"");
 
     public int CompareTo(string? other) => Value.CompareTo(other);
 
-    public override string[] GetNames()
-    {
-        return [Value];
-    }
+    public override string[] GetNames() => [Value];
 }

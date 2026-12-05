@@ -3,9 +3,9 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class ExpressionGroup(Expression expression) : Expression
+public sealed class ExpressionGroup(Expression expression) : Expression
 {
-    public Expression Expression { get; set; } = expression;
+    public Expression Expression { get; } = expression;
 
     public override void Write(Output output)
     {
@@ -14,8 +14,5 @@ public class ExpressionGroup(Expression expression) : Expression
         output.Write(")");
     }
 
-    public override string[] GetNames()
-    {
-        return Expression.GetNames();
-    }
+    public override string[] GetNames() => Expression.GetNames();
 }

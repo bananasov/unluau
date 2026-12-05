@@ -3,10 +3,7 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class NilLiteral : Expression
+public sealed class NilLiteral : Expression
 {
-    public override void Write(Output output)
-    {
-        output.Write("nil");
-    }
+    public override void Write(Output output) => output.Write("nil");
 }

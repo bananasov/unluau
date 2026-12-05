@@ -3,16 +3,16 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class NameIndex(Expression expression, string name, bool isSelf = false) : Expression
+public sealed class NameIndex(Expression expression, string name, bool isSelf = false) : Expression
 {
     public Expression Expression { get; set; } = expression;
-    public string Name { get; set; } = name;
-    public bool IsSelf { get; set; } = isSelf;
+    public string Name { get; } = name;
+    public bool IsSelf { get; } = isSelf;
 
     public override void Write(Output output)
     {
         // Add null check
-        if (Expression == null)
+        if (Expression is null)
         {
             output.Write("nil");
             return;
@@ -22,15 +22,5 @@ public class NameIndex(Expression expression, string name, bool isSelf = false) 
         output.Write((IsSelf ? ":" : ".") + Name);
     }
 
-    public override string[] GetNames()
-    {
-        string[] names = Expression.GetNames();
-
-        if (names is null)
-        {
-            return new string[] { Name };
-        }
-
-        return names.Append(Name).ToArray();
-    }
+    public override string[] GetNames() => [.. Expression.GetNames(), Name];
 }

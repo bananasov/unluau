@@ -5,9 +5,9 @@ using System.Numerics;
 
 namespace Unluau.Lifter.Expressions;
 
-public class VectorLiteral(Vector4 vec) : Expression
+public sealed class VectorLiteral(Vector4 vec) : Expression
 {
-    public Vector4 Vec { get; set; } = vec;
+    public Vector4 Vec { get; } = vec;
 
     public override void Write(Output output)
     {

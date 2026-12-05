@@ -3,9 +3,9 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class ExpressionList(int count) : Expression
+public sealed class ExpressionList(int count) : Expression
 {
-    public IList<Expression> Expressions { get; set; } = [with(count)];
+    public IList<Expression> Expressions { get; } = [with(count)];
 
     public void Append(Expression expression)
         => Expressions.Add(expression);
@@ -14,7 +14,7 @@ public class ExpressionList(int count) : Expression
     {
         for (int i = 0; i < Expressions.Count; ++i)
         {
-            if (Expressions[i] == null)
+            if (Expressions[i] is null)
                 continue;
 
             if (i != 0)

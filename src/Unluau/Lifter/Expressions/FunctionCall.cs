@@ -3,10 +3,10 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class FunctionCall(Expression function, IList<Expression> arguments) : Expression
+public sealed class FunctionCall(Expression function, IList<Expression> arguments) : Expression
 {
-    public Expression Function { get; protected set; } = function;
-    public IList<Expression> Arguments { get; protected set; } = arguments;
+    public Expression Function { get; } = function;
+    public IList<Expression> Arguments { get; } = arguments;
 
     public override void Write(Output output)
     {
@@ -20,10 +20,10 @@ public class FunctionCall(Expression function, IList<Expression> arguments) : Ex
             if (argument is null)
                 continue;
 
-            if (first)
-                first = false;
-            else
+            if (!first)
                 output.Write(", ");
+            else
+                first = false;
 
             argument.Write(output);
         }
@@ -35,22 +35,11 @@ public class FunctionCall(Expression function, IList<Expression> arguments) : Ex
     {
         string[] names = Function.GetNames();
 
-        if (names != null)
+        foreach (Expression expression in Arguments)
         {
-            foreach (Expression expression in Arguments)
-            {
-                // If expression is null we can't get names from it
-                if (expression is null)
-                    continue;
-
-                if (expression is LocalExpression local && local.Expression != null)
-                {
-                    string[] expressionNames = local.Expression.GetNames();
-
-                    if (expressionNames != null)
-                        names = names.Concat(expressionNames).ToArray();
-                }
-            }
+            // Null arguments and locals without a value contribute no names
+            if (expression is LocalExpression { Expression: { } inner })
+                names = [.. names, .. inner.GetNames()];
         }
 
         return names;

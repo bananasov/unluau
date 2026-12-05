@@ -3,17 +3,11 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class NumberLiteral(double value) : Expression, IComparable<double>
+public sealed class NumberLiteral(double value) : Expression, IComparable<double>
 {
-    public double Value { get; protected set; } = value;
+    public double Value { get; } = value;
 
-    public override void Write(Output output)
-    {
-        output.Write(Value.ToString());
-    }
+    public override void Write(Output output) => output.Write(Value.ToString());
 
-    public int CompareTo(double other)
-    {
-        return Value.CompareTo(other);
-    }
+    public int CompareTo(double other) => Value.CompareTo(other);
 }

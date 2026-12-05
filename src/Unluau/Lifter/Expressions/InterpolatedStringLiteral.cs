@@ -3,7 +3,7 @@
 
 namespace Unluau.Lifter.Expressions;
 
-public class InterpolatedStringLiteral(string value, IList<Expression> arguments) : StringLiteral(value)
+public sealed class InterpolatedStringLiteral(string value, IList<Expression> arguments) : StringLiteral(value)
 {
     public IList<Expression> Arguments { get; set; } = arguments;
 
@@ -13,9 +13,11 @@ public class InterpolatedStringLiteral(string value, IList<Expression> arguments
         int argumentIndex = 0;
 
         string[] words = Value.Split(' ');
+
         for (int i = 0; i < words.Length; ++i)
         {
             string word = words[i];
+
             if (word[0] == '%')
             {
                 output.Write("{");
@@ -27,9 +29,7 @@ public class InterpolatedStringLiteral(string value, IList<Expression> arguments
                 output.Write(word);
 
                 if (i != words.Length - 1)
-                {
                     output.Write(" ");
-                }
             }
         }
 

@@ -80,9 +80,9 @@ public class BytecodeReader(Stream stream)
         do
         {
             b = ReadByte();
-            result |= (uint)((b & 127) << shift);
+            result |= (uint)((b & 0x7F) << shift);
             shift += 7;
-        } while ((b & 128) > 0);
+        } while ((b & 0x80) > 0);
 
         return result;
     }

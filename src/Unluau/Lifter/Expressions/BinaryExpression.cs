@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
+using Unluau.Deserializer.Models;
 using Unluau.Utilities;
 
 namespace Unluau.Lifter.Expressions;

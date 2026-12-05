@@ -3,6 +3,7 @@
 
 using Serilog;
 using Unluau.Deserializer;
+using Unluau.Deserializer.Models;
 using Unluau.Lifter;
 using Unluau.Lifter.Statements;
 

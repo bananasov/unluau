@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Serilog;
+using Unluau.Deserializer.Models;
 using Unluau.Deserializer.Reader;
 using Unluau.Lifter.Expressions;
 using Unluau.Utilities;

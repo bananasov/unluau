@@ -1,6 +1,8 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
+using Unluau.Deserializer.Models;
+
 namespace Unluau.Lifter;
 
 public class Decleration

@@ -7,12 +7,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Deserializer.Models;
+
+public class LineInfo
 {
-    public class LineInfo
-    {
-        public byte LineGapLog { get; set; }
-        public IList<byte> LineInfoList { get; set; }
-        public IList<int> AbsLineInfoList { get; set; }
-    }
+    public byte LineGapLog { get; set; }
+    public IList<byte> LineInfoList { get; set; }
+    public IList<int> AbsLineInfoList { get; set; }
 }

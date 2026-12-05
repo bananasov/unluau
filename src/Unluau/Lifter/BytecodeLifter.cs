@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0
 
 using Serilog;
+using Unluau.Deserializer.Models;
 using Unluau.Lifter.Expressions;
 using Unluau.Lifter.Statements;
 using Unluau.Utilities;

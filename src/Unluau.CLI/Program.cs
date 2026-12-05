@@ -10,6 +10,7 @@ using CommandLine;
 using CommandLine.Text;
 using Serilog;
 using Serilog.Events;
+using Unluau.Deserializer.Models;
 using Unluau.Utilities;
 
 namespace Unluau.CLI

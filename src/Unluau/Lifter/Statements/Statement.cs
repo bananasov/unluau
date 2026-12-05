@@ -13,16 +13,16 @@ public abstract class Statement
     {
         for (int i = 0; i < statements.Count; i++)
         {
-            var statement = statements[i];
+            Statement statement = statements[i];
 
             // Add null check for statement
-            if (statement == null)
+            if (statement is null)
             {
                 output.WriteLine("-- [Unluau: null statement]");
                 continue;
             }
 
-            if (statement.Comment != null)
+            if (statement.Comment is not null)
                 output.WriteLine("-- " + statement.Comment);
 
             statement.Write(output);

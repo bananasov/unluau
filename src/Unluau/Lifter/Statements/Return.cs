@@ -5,9 +5,9 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class Return(IList<Expression> expressions) : Statement
+public sealed class Return(IList<Expression> expressions) : Statement
 {
-    public IList<Expression> Expressions { get; protected set; } = expressions;
+    public IList<Expression> Expressions { get; } = expressions;
 
     public Return()
         : this([])
@@ -17,7 +17,7 @@ public class Return(IList<Expression> expressions) : Statement
     {
         output.Write("return");
 
-        if (Expressions != null && Expressions.Count > 0)
+        if (Expressions.Count > 0)
         {
             output.Write(" ");
             bool first = true;
@@ -27,7 +27,7 @@ public class Return(IList<Expression> expressions) : Statement
                 if (!first)
                     output.Write(", ");
 
-                if (expression == null)
+                if (expression is null)
                     output.Write("nil");
                 else
                     expression.Write(output);

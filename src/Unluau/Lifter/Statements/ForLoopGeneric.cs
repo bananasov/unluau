@@ -5,30 +5,16 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body) : Statement
+public sealed class ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body) : Statement
 {
-    public List<Decleration> Variables { get; set; } = variables;
-    public ExpressionList Values { get; set; } = values;
-    public Block Body { get; set; } = body;
+    public List<Decleration> Variables { get; } = variables;
+    public ExpressionList Values { get; } = values;
+    public Block Body { get; } = body;
 
     public override void Write(Output output)
     {
         output.Write("for ");
-
-        bool first = true;
-
-        foreach (var decl in Variables)
-        {
-            if (!first)
-            {
-                output.Write(", ");
-            }
-
-            output.Write($"{decl.Name}");
-
-            first = false;
-        }
-
+        output.Write(string.Join(", ", Variables.Select(static variable => variable.Name)));
         output.Write(" in ");
         Values.Write(output);
         output.WriteLine(" do");

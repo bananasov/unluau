@@ -5,10 +5,10 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class WhileLoop(Expression condition, Block body) : Statement
+public sealed class WhileLoop(Expression condition, Block body) : Statement
 {
-    public Expression Condition { get; set; } = condition;
-    public Block Body { get; set; } = body;
+    public Expression Condition { get; } = condition;
+    public Block Body { get; } = body;
 
     public override void Write(Output output)
     {

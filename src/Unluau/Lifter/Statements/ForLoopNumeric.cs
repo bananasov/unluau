@@ -5,12 +5,12 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class ForLoopNumeric(Assignment variable, Expression limit, Expression step, Block body) : Statement
+public sealed class ForLoopNumeric(Assignment variable, Expression limit, Expression step, Block body) : Statement
 {
-    public Assignment Variable { get; set; } = variable;
-    public Expression Limit { get; set; } = limit;
-    public Expression Step { get; set; } = step;
-    public Block Body { get; set; } = body;
+    public Assignment Variable { get; } = variable;
+    public Expression Limit { get; } = limit;
+    public Expression Step { get; } = step;
+    public Block Body { get; } = body;
 
     public override void Write(Output output)
     {

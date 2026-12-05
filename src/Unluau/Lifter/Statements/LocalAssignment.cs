@@ -5,10 +5,10 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class LocalAssignment : Statement
+public sealed class LocalAssignment : Statement
 {
-    public Expression Expression { get; private set; }
-    public Expression Value { get; private set; }
+    public Expression Expression { get; }
+    public Expression Value { get; }
 
     public LocalAssignment(LocalExpression expression)
     {
@@ -24,32 +24,32 @@ public class LocalAssignment : Statement
 
     public bool TryGetVariable(out LocalExpression variable)
     {
-        if (Expression is LocalExpression)
+        if (Expression is LocalExpression local)
         {
-            variable = Expression as LocalExpression;
+            variable = local;
             return true;
         }
 
-        variable = null;
+        variable = null!;
         return false;
     }
 
     public bool TryGetVariables(out ExpressionList variable)
     {
-        if (Expression is ExpressionList)
+        if (Expression is ExpressionList list)
         {
-            variable = Expression as ExpressionList;
+            variable = list;
             return true;
         }
 
-        variable = null;
+        variable = null!;
         return false;
     }
 
     public override void Write(Output output)
     {
         // Add null checks
-        if (Expression == null || Value == null)
+        if (Expression is null || Value is null)
         {
             output.Write("-- [Unluau: Failed to decompile local assignment]");
             return;
@@ -57,11 +57,11 @@ public class LocalAssignment : Statement
 
         output.Write("local ");
 
-        if (Value is Closure)
+        if (Value is Closure closure)
         {
             output.Write("function ");
             Expression.Write(output);
-            Value.Write(output);
+            closure.Write(output);
             output.WriteLine();
         }
         else

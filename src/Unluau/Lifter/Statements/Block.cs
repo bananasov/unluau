@@ -7,8 +7,8 @@ namespace Unluau.Lifter.Statements;
 
 public class Block(IList<Statement> statements) : Statement
 {
-    public IList<Statement> Statements { get; protected set; } = statements;
-    public IDictionary<int, Statement> PcMap { get; protected set; } = new Dictionary<int, Statement>();
+    public IList<Statement> Statements { get; } = statements;
+    public IDictionary<int, Statement> PcMap { get; } = new Dictionary<int, Statement>();
 
     private IDictionary<int, Expression> _definitions = new Dictionary<int, Expression>();
 

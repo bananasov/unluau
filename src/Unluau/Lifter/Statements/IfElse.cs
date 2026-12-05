@@ -5,16 +5,16 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class IfElse(Expression condition, Block ifBody) : Statement
+public sealed class IfElse(Expression condition, Block ifBody) : Statement
 {
-    public Expression Condition { get; set; } = condition;
-    public Block IfBody { get; set; } = ifBody;
-    public Statement ElseBody { get; set; } = null;
+    public Expression Condition { get; } = condition;
+    public Block IfBody { get; } = ifBody;
+    public Statement? ElseBody { get; set; }
 
     public override void Write(Output output)
     {
         // Add null checks for Condition and IfBody
-        if (Condition == null || IfBody == null)
+        if (Condition is null || IfBody is null)
         {
             output.WriteLine("-- [Unluau: Failed to decompile if statement - missing condition or body]");
             return;
@@ -26,16 +26,16 @@ public class IfElse(Expression condition, Block ifBody) : Statement
 
         IfBody.Write(output);
 
-        if (ElseBody != null)
+        if (ElseBody is { } elseBody)
         {
-            bool elseBlock = ElseBody is Block;
+            bool elseBlock = elseBody is Block;
 
             output.Write("else");
 
             if (elseBlock)
                 output.WriteLine();
 
-            ElseBody.Write(output);
+            elseBody.Write(output);
 
             if (elseBlock)
                 output.Write("end");

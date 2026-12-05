@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Unluau.Lifter;
 
 namespace Unluau.Test
 {
@@ -20,7 +21,7 @@ namespace Unluau.Test
 
     [TestClass]
     public class UnluauTests
-    { 
+    {
         private Stream OpenRead(string projectPath)
         {
             return File.OpenRead($"../../../{projectPath}");
@@ -106,7 +107,7 @@ namespace Unluau.Test
         {
             GetAndAssert("Binary/String01.luau", "Expect/String01.lua");
         }
-        
+
         [TestMethod]
         public void Test_StringWithEscapeSequencesAndLong()
         {
@@ -146,9 +147,9 @@ namespace Unluau.Test
         [TestMethod]
         public void Test_StringInterpolation()
         {
-            GetAndAssert("Binary/StringInterpolation.luau", "Expect/StringInterpolation02.lua", new TestSettings() 
-            { 
-                StringInterpolation = true 
+            GetAndAssert("Binary/StringInterpolation.luau", "Expect/StringInterpolation02.lua", new TestSettings()
+            {
+                StringInterpolation = true
             });
         }
 
@@ -163,10 +164,10 @@ namespace Unluau.Test
         [TestMethod]
         public void Test_DummyLuauSample()
         {
-            GetAndAssert("Binary/LuauSample.luau", "Expect/LuauSample.lua", new TestSettings() 
-            { 
-                InlinedTables = false, 
-                StringInterpolation = true 
+            GetAndAssert("Binary/LuauSample.luau", "Expect/LuauSample.lua", new TestSettings()
+            {
+                InlinedTables = false,
+                StringInterpolation = true
             });
         }
 

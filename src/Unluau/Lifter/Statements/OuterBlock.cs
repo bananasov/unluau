@@ -3,7 +3,7 @@
 
 namespace Unluau.Lifter.Statements;
 
-public class OuterBlock : Block
+public sealed class OuterBlock : Block
 {
     public OuterBlock(IList<Statement> statements)
         : base(statements)

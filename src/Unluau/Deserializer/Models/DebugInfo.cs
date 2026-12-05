@@ -5,7 +5,7 @@ namespace Unluau.Deserializer.Models;
 
 public class LocalVariable
 {
-    public string Name { get; set; }
+    public required string Name { get; set; }
     public int StartPc { get; set; }
     public int EndPc { get; set; }
     public byte Slot { get; set; }

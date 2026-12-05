@@ -20,7 +20,7 @@ public enum ConstantType
 public abstract class Constant
 {
     public ConstantType Type { get; protected set; }
-    public override abstract string ToString();
+    public abstract override string ToString();
 }
 
 public class Constant<T> : Constant
@@ -33,10 +33,7 @@ public class Constant<T> : Constant
         Value = value;
     }
 
-    public override string ToString()
-    {
-        return Value.ToString();
-    }
+    public override string ToString() => Value.ToString();
 }
 
 public class NilConstant : Constant<object>
@@ -51,76 +48,50 @@ public class NilConstant : Constant<object>
     }
 }
 
-public class BoolConstant : Constant<bool>
+public class BoolConstant(bool value) : Constant<bool>(ConstantType.Bool, value)
 {
-    public BoolConstant(bool value)
-        : base(ConstantType.Bool, value)
-    { }
-
     public override string ToString()
     {
         return Value ? "true" : "false";
     }
 }
 
-public class NumberConstant : Constant<double>
+public class NumberConstant(double value) : Constant<double>(ConstantType.Number, value)
 {
-    public NumberConstant(double value)
-        : base(ConstantType.Number, value)
-    { }
-
     public override string ToString()
     {
         return Value.ToString();
     }
 }
 
-public class StringConstant : Constant<string>
+public class StringConstant(string value) : Constant<string>(ConstantType.String, value)
 {
-    public StringConstant(string value)
-        : base(ConstantType.String, value)
-    { }
-
     public override string ToString()
     {
         return $"\"{Value}\"";
     }
 }
 
-public class ImportConstant : Constant<IList<StringConstant>>
+public class ImportConstant(IList<StringConstant> names) : Constant<IList<StringConstant>>(ConstantType.Import, names)
 {
-    public ImportConstant(IList<StringConstant> names)
-        : base(ConstantType.Import, names)
-    { }
-
     public override string ToString()
     {
         return $"[{string.Join(",", Value)}]";
     }
 }
 
-public class TableConstant : Constant<IList<Constant>>
+public class TableConstant(IList<Constant> keys) : Constant<IList<Constant>>(ConstantType.Table, keys)
 {
-    public TableConstant(IList<Constant> keys)
-        : base(ConstantType.Table, keys)
-    { }
-
     public override string ToString()
     {
         return $"{{{string.Join(", ", Value)}}}";
     }
 }
 
-public class ClosureConstant : Constant<int>
+public class ClosureConstant(int index) : Constant<int>(ConstantType.Closure, index)
 {
-    public ClosureConstant(int index)
-        : base(ConstantType.Closure, index)
-    { }
 }
 
-public class VectorConstant : Constant<Vector4>
+public class VectorConstant(float x, float y, float z, float w) : Constant<Vector4>(ConstantType.Vector, new(x, y, z, w))
 {
-    public VectorConstant(float x, float y, float z, float w)
-        : base(ConstantType.Vector, new(x, y, z, w))
-    { }
 }

@@ -8,79 +8,78 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter;
+
+public class Output
 {
-    public class Output
+    private TextWriter writer;
+
+    private int indentationLevel = 0;
+    private int position = 0;
+
+    public int IndentationLevel {
+        get { return indentationLevel; }
+        set { indentationLevel = value; }
+    }
+
+    public int Position {
+        get { return position; }
+    }
+
+    public bool SpaceChildren { get; set; }
+
+    public Output(TextWriter writer)
+        => this.writer = writer;
+
+    public Output()
+        : this(Console.Out)
+    { }
+
+    public void Indent()
     {
-        private TextWriter writer;
+        indentationLevel += 3;
+    }
 
-        private int indentationLevel = 0;
-        private int position = 0;
+    public void Unindent()
+    {
+        indentationLevel -= 3;
+    }
 
-        public int IndentationLevel {
-            get { return indentationLevel; }
-            set { indentationLevel = value; }
-        }
+    public void Write(string value)
+    {
+        MoveCursor();
 
-        public int Position {
-            get { return position; }
-        }
+        writer.Write(value);
+        position += value.Length;
+    }
 
-        public bool SpaceChildren { get; set; }
+    public void WriteLine(string value)
+    {
+        MoveCursor();
 
-        public Output(TextWriter writer)
-            => this.writer = writer;
+        writer.Write(value + '\n');
+        position = 0;
+    }
 
-        public Output()
-            : this(Console.Out)
-        { }
+    public void WriteLine()
+    {
+        WriteLine(string.Empty);
+    }
 
-        public void Indent()
+    private void MoveCursor()
+    {
+        if (position == 0)
         {
-            indentationLevel += 3;
-        }
-
-        public void Unindent()
-        {
-            indentationLevel -= 3; 
-        }
-
-        public void Write(string value)
-        {
-            MoveCursor();
-
-            writer.Write(value);
-            position += value.Length;
-        }
-
-        public void WriteLine(string value)
-        {
-            MoveCursor();
-
-            writer.Write(value + '\n');
-            position = 0;
-        }
-
-        public void WriteLine()
-        {
-            WriteLine(string.Empty);
-        }
-
-        private void MoveCursor()
-        {
-            if (position == 0)
+            for (int i = indentationLevel; i != 0; i--)
             {
-                for (int i = indentationLevel; i != 0; i--)
-                {
-                    writer.Write(" ");
-                    position++;
-                }
+                writer.Write(" ");
+                position++;
             }
         }
+    }
 
-        public void Flush()
-        {
-            writer.Flush();
-        }
+    public void Flush()
+    {
+        writer.Flush();
     }
 }

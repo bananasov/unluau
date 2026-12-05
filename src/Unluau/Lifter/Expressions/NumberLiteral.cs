@@ -7,23 +7,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class NumberLiteral : Expression, IComparable<double>
 {
-    public class NumberLiteral : Expression, IComparable<double>
+    public double Value { get; protected set; }
+
+    public NumberLiteral(double value)
+        => Value = value;
+
+    public override void Write(Output output)
     {
-        public double Value { get; protected set; }
+        output.Write(Value.ToString());
+    }
 
-        public NumberLiteral(double value)
-            => Value = value;
-
-        public override void Write(Output output)
-        {
-            output.Write(Value.ToString());
-        }
-
-        public int CompareTo(double other)
-        {
-            return Value.CompareTo(other);
-        }
+    public int CompareTo(double other)
+    {
+        return Value.CompareTo(other);
     }
 }

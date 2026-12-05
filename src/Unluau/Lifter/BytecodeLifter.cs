@@ -1,9 +1,6 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using Serilog;
-using Unluau.Utilities;
-
 namespace Unluau.Lifter;
 
 public class BytecodeLifter(Chunk chunk, DecompilerOptions options)

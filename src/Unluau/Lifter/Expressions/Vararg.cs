@@ -7,13 +7,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class Vararg : Expression
 {
-    public class Vararg : Expression
+    public override void Write(Output output)
     {
-        public override void Write(Output output)
-        {
-            output.Write("...");
-        }
+        output.Write("...");
     }
 }

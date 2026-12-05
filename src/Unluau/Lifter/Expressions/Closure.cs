@@ -6,51 +6,51 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Unluau.Lifter.Statements;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class Closure : Expression
 {
-    public class Closure : Expression
+    public IList<Decleration> Arguments { get; protected set; }
+    public bool HasVararg { get; protected set; }
+    public Block Block { get; protected set; }
+    public int FunctionId { get; protected set; }
+
+    public Closure(IList<Decleration> arguments, bool hasVararg, Block block, int fId)
     {
-        public IList<Decleration> Arguments { get; protected set; }
-        public bool HasVararg { get; protected set; }
-        public Block Block { get; protected set; }
-        public int FunctionId { get; protected set; }
+        Arguments = arguments;
+        HasVararg = hasVararg;
+        Block = block;
+        FunctionId = fId;
+    }
 
-        public Closure(IList<Decleration> arguments, bool hasVararg, Block block, int fId)
+    public override void Write(Output output)
+    {
+        output.Write("(");
+
+        bool first = true;
+        foreach (Decleration argument in Arguments)
         {
-            Arguments = arguments;
-            HasVararg = hasVararg;
-            Block = block;
-            FunctionId = fId;
-        }
-
-        public override void Write(Output output)
-        {
-            output.Write("(");
-
-            bool first = true;
-            foreach (Decleration argument in Arguments)
-            {
-                if (!first)
-                    output.Write(", ");
-                else
-                    first = false;
-
-                output.Write(argument.Name);
-            }
-
-            if (HasVararg)
-                output.Write($"{(Arguments.Count > 0 ? ", " : "")}...");
-
-            output.WriteLine(")");
-
-            // Add null check for Block
-            if (Block != null)
-                Block.Write(output);
+            if (!first)
+                output.Write(", ");
             else
-                output.WriteLine("-- [Unluau: Missing function body]");
+                first = false;
 
-            output.Write("end");
+            output.Write(argument.Name);
         }
+
+        if (HasVararg)
+            output.Write($"{(Arguments.Count > 0 ? ", " : "")}...");
+
+        output.WriteLine(")");
+
+        // Add null check for Block
+        if (Block != null)
+            Block.Write(output);
+        else
+            output.WriteLine("-- [Unluau: Missing function body]");
+
+        output.Write("end");
     }
 }

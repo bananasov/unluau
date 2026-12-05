@@ -8,21 +8,20 @@ using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class VectorLiteral : Expression
 {
-    public class VectorLiteral : Expression
+    public Vector4 Vec { get; set; }
+
+    public VectorLiteral(Vector4 vec)
     {
-        public Vector4 Vec { get; set; }
+        Vec = vec;
+    }
 
-        public VectorLiteral(Vector4 vec)
-        {
-            Vec = vec;
-        }
-
-        public override void Write(Output output)
-        {
-            // Vector3 seems to be the only builtin type used for vector constant, yet vector constant holds 4 floats.
-            output.Write($"Vector3.new({Vec.X}, {Vec.Y}, {Vec.Z})");
-        }
+    public override void Write(Output output)
+    {
+        // Vector3 seems to be the only builtin type used for vector constant, yet vector constant holds 4 floats.
+        output.Write($"Vector3.new({Vec.X}, {Vec.Y}, {Vec.Z})");
     }
 }

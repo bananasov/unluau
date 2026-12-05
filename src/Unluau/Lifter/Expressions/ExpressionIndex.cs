@@ -7,26 +7,25 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class ExpressionIndex : Expression
 {
-    public class ExpressionIndex : Expression
+    public Expression Expression { get; set; }
+    public Expression Index { get; set; }
+
+    public ExpressionIndex(Expression expression, Expression index)
     {
-        public Expression Expression { get; set; }
-        public Expression Index { get; set; }
+        Expression = expression;
+        Index = index;
+    }
 
-        public ExpressionIndex(Expression expression, Expression index)
-        {
-            Expression = expression;
-            Index = index;
-        }
+    public override void Write(Output output)
+    {
+        Expression.Write(output);
 
-        public override void Write(Output output)
-        {
-            Expression.Write(output);
-
-            output.Write("[");
-            Index.Write(output);
-            output.Write("]");
-        }
+        output.Write("[");
+        Index.Write(output);
+        output.Write("]");
     }
 }

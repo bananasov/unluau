@@ -1,32 +1,27 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Unluau.Lifter.Expressions;
 
-namespace Unluau
+namespace Unluau.Lifter.Statements;
+
+internal class RepeatUntil : Statement
 {
-    internal class RepeatUntil : Statement
+    public Expression Condition { get; set; }
+    public Block Body { get; set; }
+
+    public RepeatUntil(Expression condition, Block body)
     {
-        public Expression Condition { get; set; }
-        public Block Body { get; set; }
+        Condition = condition;
+        Body = body;
+    }
 
-        public RepeatUntil(Expression condition, Block body)
-        {
-            Condition = condition;
-            Body = body;
-        }
+    public override void Write(Output output)
+    {
+        output.WriteLine("repeat");
+        Body.Write(output);
 
-        public override void Write(Output output)
-        {
-            output.WriteLine("repeat");
-            Body.Write(output);
-           
-            output.Write("until ");
-            Condition.Write(output);
-        }
+        output.Write("until ");
+        Condition.Write(output);
     }
 }

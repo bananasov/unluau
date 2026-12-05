@@ -1,33 +1,32 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-namespace Unluau
+namespace Unluau.Lifter.Statements;
+
+public abstract class Statement
 {
-    public abstract class Statement
+    public string? Comment { get; set; }
+
+    public abstract void Write(Output output);
+
+    public static void WriteSequence(Output output, IList<Statement> statements)
     {
-        public string? Comment { get; set; }
-
-        public abstract void Write(Output output);
-
-        public static void WriteSequence(Output output, IList<Statement> statements)
+        for (int i = 0; i < statements.Count; i++)
         {
-            for (int i = 0; i < statements.Count; i++)
-            {
-                var statement = statements[i];
-        
-                // Add null check for statement
-                if (statement == null)
-                {
-                    output.WriteLine("-- [Unluau: null statement]");
-                    continue;
-                }
-        
-                if (statement.Comment != null)
-                    output.WriteLine("-- " + statement.Comment);
+            var statement = statements[i];
 
-                statement.Write(output);
-                output.WriteLine();
+            // Add null check for statement
+            if (statement == null)
+            {
+                output.WriteLine("-- [Unluau: null statement]");
+                continue;
             }
+
+            if (statement.Comment != null)
+                output.WriteLine("-- " + statement.Comment);
+
+            statement.Write(output);
+            output.WriteLine();
         }
     }
 }

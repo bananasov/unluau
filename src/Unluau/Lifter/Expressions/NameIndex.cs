@@ -1,50 +1,43 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+namespace Unluau.Lifter.Expressions;
 
-namespace Unluau
+public class NameIndex : Expression
 {
-    public class NameIndex : Expression
+    public Expression Expression { get; set; }
+    public string Name { get; set; }
+    public bool IsSelf { get; set; }
+
+    public NameIndex(Expression expression, string name, bool isSelf = false)
     {
-        public Expression Expression { get; set; }
-        public string Name { get; set; }
-        public bool IsSelf { get; set; }
+        Expression = expression;
+        Name = name;
+        IsSelf = isSelf;
+    }
 
-        public NameIndex(Expression expression, string name, bool isSelf = false)
+    public override void Write(Output output)
+    {
+        // Add null check
+        if (Expression == null)
         {
-            Expression = expression;
-            Name = name;
-            IsSelf = isSelf;
+            output.Write("nil");
+            return;
         }
 
-        public override void Write(Output output)
+        Expression.Write(output);
+        output.Write((IsSelf ? ":" : ".") + Name);
+    }
+
+    public override string[] GetNames()
+    {
+        string[] names = Expression.GetNames();
+
+        if (names is null)
         {
-            // Add null check
-            if (Expression == null)
-            {
-                output.Write("nil");
-                return;
-            }
-    
-            Expression.Write(output);
-            output.Write((IsSelf ? ":" : ".") + Name);
+            return new string[] { Name };
         }
 
-        public override string[] GetNames()
-        {
-            string[] names = Expression.GetNames();
-
-            if (names is null)
-            {
-                return new string[] { Name };
-            }
-
-            return names.Append(Name).ToArray();
-        }
+        return names.Append(Name).ToArray();
     }
 }

@@ -1,51 +1,46 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Unluau.Lifter.Expressions;
 
-namespace Unluau
+namespace Unluau.Lifter.Statements;
+
+public class ForLoopGeneric : Statement
 {
-    public class ForLoopGeneric : Statement
+    public List<Decleration> Variables { get; set; }
+    public ExpressionList Values { get; set; }
+    public Block Body { get; set; }
+
+    public ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body)
     {
-        public List<Decleration> Variables { get; set; }
-        public ExpressionList Values { get; set; }
-        public Block Body { get; set; }
+        Variables = variables;
+        Values = values;
+        Body = body;
+    }
 
-        public ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body)
+    public override void Write(Output output)
+    {
+        output.Write("for ");
+
+        bool first = true;
+
+        foreach (var decl in Variables)
         {
-            Variables = variables;
-            Values = values;
-            Body = body;
-        }
-
-        public override void Write(Output output)
-        {
-            output.Write("for ");
-
-            bool first = true;
-
-            foreach (var decl in Variables)
+            if (!first)
             {
-                if (!first) 
-                { 
-                    output.Write(", "); 
-                }
-
-                output.Write($"{decl.Name}");
-
-                first = false;
+                output.Write(", ");
             }
 
-            output.Write(" in ");
-            Values.Write(output);
-            output.WriteLine(" do");
+            output.Write($"{decl.Name}");
 
-            Body.Write(output);
-            output.Write("end");
+            first = false;
         }
+
+        output.Write(" in ");
+        Values.Write(output);
+        output.WriteLine(" do");
+
+        Body.Write(output);
+        output.Write("end");
     }
 }

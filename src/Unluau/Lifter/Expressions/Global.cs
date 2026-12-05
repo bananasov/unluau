@@ -7,28 +7,27 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class Global : Expression, IComparable<string>
 {
-    public class Global : Expression, IComparable<string>
+    public string Value { get; protected set; }
+
+    public Global(string value)
+        => Value = value;
+
+    public Global(IList<string> value)
+        => Value = string.Join(".", value.ToArray());
+
+    public override void Write(Output output)
     {
-        public string Value { get; protected set; }
+        output.Write(Value);
+    }
 
-        public Global(string value)
-            => Value = value;
+    public int CompareTo(string? other) => Value.CompareTo(other);
 
-        public Global(IList<string> value)
-            => Value = string.Join(".", value.ToArray());
-
-        public override void Write(Output output)
-        {
-            output.Write(Value);
-        }
-
-        public int CompareTo(string? other) => Value.CompareTo(other);
-
-        public override string[] GetNames()
-        {
-            return new[] { Value };
-        }
+    public override string[] GetNames()
+    {
+        return new[] { Value };
     }
 }

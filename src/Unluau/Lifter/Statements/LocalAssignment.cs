@@ -1,79 +1,74 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Unluau.Lifter.Expressions;
 
-namespace Unluau
+namespace Unluau.Lifter.Statements;
+
+public class LocalAssignment : Statement
 {
-    public class LocalAssignment : Statement
+    public Expression Expression { get; private set; }
+    public Expression Value { get; private set; }
+
+    public LocalAssignment(LocalExpression expression)
     {
-        public Expression Expression { get; private set; }
-        public Expression Value { get; private set; }
+        Expression = expression;
+        Value = expression.Expression;
+    }
 
-        public LocalAssignment(LocalExpression expression)
+    public LocalAssignment(Expression expression, Expression value)
+    {
+        Expression = expression;
+        Value = value;
+    }
+
+    public bool TryGetVariable(out LocalExpression variable)
+    {
+        if (Expression is LocalExpression)
         {
-            Expression = expression;
-            Value = expression.Expression;
+            variable = Expression as LocalExpression;
+            return true;
         }
 
-        public LocalAssignment(Expression expression, Expression value)
+        variable = null;
+        return false;
+    }
+
+    public bool TryGetVariables(out ExpressionList variable)
+    {
+        if (Expression is ExpressionList)
         {
-            Expression = expression;
-            Value = value;
+            variable = Expression as ExpressionList;
+            return true;
         }
 
-        public bool TryGetVariable(out LocalExpression variable)
-        {
-            if (Expression is LocalExpression)
-            {
-                variable = Expression as LocalExpression;
-                return true;
-            }
+        variable = null;
+        return false;
+    }
 
-            variable = null;
-            return false;
+    public override void Write(Output output)
+    {
+        // Add null checks
+        if (Expression == null || Value == null)
+        {
+            output.Write("-- [Unluau: Failed to decompile local assignment]");
+            return;
         }
 
-        public bool TryGetVariables(out ExpressionList variable)
-        {
-            if (Expression is ExpressionList)
-            {
-                variable = Expression as ExpressionList;
-                return true;
-            }
+        output.Write("local ");
 
-            variable = null;
-            return false;
+        if (Value is Closure)
+        {
+            output.Write("function ");
+            Expression.Write(output);
+            Value.Write(output);
+            output.WriteLine();
         }
-
-        public override void Write(Output output)
+        else
         {
-            // Add null checks
-            if (Expression == null || Value == null)
-            {
-                output.Write("-- [Unluau: Failed to decompile local assignment]");
-                return;
-            }
-    
-            output.Write("local ");
-
-            if (Value is Closure)
-            {
-                output.Write("function ");
-                Expression.Write(output);
-                Value.Write(output);
-                output.WriteLine();
-            }
-            else
-            {
-                Expression.Write(output);
-                output.Write(" = ");
-                Value.Write(output);
-            }
+            Expression.Write(output);
+            output.Write(" = ");
+            Value.Write(output);
         }
     }
 }

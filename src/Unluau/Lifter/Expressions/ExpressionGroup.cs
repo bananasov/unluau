@@ -7,27 +7,26 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public class ExpressionGroup : Expression
 {
-    public class ExpressionGroup : Expression
+    public Expression Expression { get; set; }
+
+    public ExpressionGroup(Expression expression)
     {
-        public Expression Expression { get; set; }
+        Expression = expression;
+    }
 
-        public ExpressionGroup(Expression expression)
-        {
-            Expression = expression;
-        }
+    public override void Write(Output output)
+    {
+        output.Write("(");
+        Expression.Write(output);
+        output.Write(")");
+    }
 
-        public override void Write(Output output)
-        {
-            output.Write("(");
-            Expression.Write(output);
-            output.Write(")");
-        }
-
-        public override string[] GetNames()
-        {
-            return Expression.GetNames();
-        }
+    public override string[] GetNames()
+    {
+        return Expression.GetNames();
     }
 }

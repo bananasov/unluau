@@ -1,58 +1,53 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Unluau.Lifter.Expressions;
 
-namespace Unluau
+namespace Unluau.Lifter.Statements;
+
+public class IfElse : Statement
 {
-    public class IfElse : Statement
-    {
-        public Expression Condition { get; set; }
-        public Block IfBody { get; set; }
-        public Statement ElseBody { get; set; }
+    public Expression Condition { get; set; }
+    public Block IfBody { get; set; }
+    public Statement ElseBody { get; set; }
 
-        public IfElse(Expression condition, Block ifBody)
+    public IfElse(Expression condition, Block ifBody)
+    {
+        Condition = condition;
+        IfBody = ifBody;
+        ElseBody = null;
+    }
+
+    public override void Write(Output output)
+    {
+        // Add null checks for Condition and IfBody
+        if (Condition == null || IfBody == null)
         {
-            Condition = condition;
-            IfBody = ifBody;
-            ElseBody = null;
+            output.WriteLine("-- [Unluau: Failed to decompile if statement - missing condition or body]");
+            return;
         }
 
-        public override void Write(Output output)
+        output.Write("if ");
+        Condition.Write(output);
+        output.WriteLine(" then");
+
+        IfBody.Write(output);
+
+        if (ElseBody != null)
         {
-            // Add null checks for Condition and IfBody
-            if (Condition == null || IfBody == null)
-            {
-                output.WriteLine("-- [Unluau: Failed to decompile if statement - missing condition or body]");
-                return;
-            }
-    
-            output.Write("if ");
-            Condition.Write(output);
-            output.WriteLine(" then");
+            bool elseBlock = ElseBody is Block;
 
-            IfBody.Write(output);
+            output.Write("else");
 
-            if (ElseBody != null)
-            {
-                bool elseBlock = ElseBody is Block;
+            if (elseBlock)
+                output.WriteLine();
 
-                output.Write("else");
+            ElseBody.Write(output);
 
-                if (elseBlock)
-                    output.WriteLine();
-
-                ElseBody.Write(output);
-
-                if (elseBlock)
-                    output.Write("end");
-            }
-            else
+            if (elseBlock)
                 output.Write("end");
         }
+        else
+            output.Write("end");
     }
 }

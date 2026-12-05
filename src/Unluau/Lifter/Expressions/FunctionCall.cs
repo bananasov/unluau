@@ -7,65 +7,64 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
-{
-    public class FunctionCall : Expression
-    {
-        public Expression Function { get; protected set; }
-        public IList<Expression> Arguments { get; protected set; }
+namespace Unluau.Lifter.Expressions;
 
-        public FunctionCall(Expression function, IList<Expression> arguments)
+public class FunctionCall : Expression
+{
+    public Expression Function { get; protected set; }
+    public IList<Expression> Arguments { get; protected set; }
+
+    public FunctionCall(Expression function, IList<Expression> arguments)
+    {
+        Function = function;
+        Arguments = arguments;
+    }
+
+    public override void Write(Output output)
+    {
+        Function.Write(output);
+        output.Write("(");
+
+        bool first = true;
+
+        foreach (Expression argument in Arguments)
         {
-            Function = function;
-            Arguments = arguments;
+            if (argument is null)
+                continue;
+
+            if (first)
+                first = false;
+            else
+                output.Write(", ");
+
+            argument.Write(output);
         }
 
-        public override void Write(Output output)
+        output.Write(")");
+    }
+
+    public override string[] GetNames()
+    {
+        string[] names = Function.GetNames();
+
+        if (names != null)
         {
-            Function.Write(output);
-            output.Write("(");
-
-            bool first = true;
-
-            foreach (Expression argument in Arguments)
+            foreach (Expression expression in Arguments)
             {
-                if (argument is null)
+                // If expression is null we can't get names from it
+                if (expression is null)
                     continue;
 
-                if (first)
-                    first = false;
-                else
-                    output.Write(", ");
-
-                argument.Write(output);
-            }
-
-            output.Write(")");
-        }
-
-        public override string[] GetNames()
-        {
-            string[] names = Function.GetNames();
-
-            if (names != null)
-            {
-                foreach (Expression expression in Arguments)
+                if (expression is LocalExpression local && local.Expression != null)
                 {
-                    // If expression is null we can't get names from it
-                    if (expression is null)
-                        continue;
+                    string[] expressionNames = local.Expression.GetNames();
 
-                    if (expression is LocalExpression local && local.Expression != null)
-                    {
-                        string[] expressionNames = local.Expression.GetNames();
-
-                        if (expressionNames != null)
-                            names = names.Concat(expressionNames).ToArray();
-                    }          
+                    if (expressionNames != null)
+                        names = names.Concat(expressionNames).ToArray();
                 }
             }
-
-            return names;
         }
+
+        return names;
     }
 }

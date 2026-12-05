@@ -7,27 +7,26 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Lifter.Expressions;
+
+public abstract class Expression
 {
-    public abstract class Expression
+    public abstract void Write(Output output);
+    public virtual string[] GetNames()
     {
-        public abstract void Write(Output output);
-        public virtual string[] GetNames()
+        return null;
+    }
+
+    public Expression? GetValue()
+    {
+        if (this is LocalExpression local)
         {
-            return null;
+            if (local.Expression is null)
+                return null;
+
+            return local.Expression.GetValue();
         }
 
-        public Expression? GetValue()
-        {
-            if (this is LocalExpression local)
-            {
-                if (local.Expression is null)
-                    return null;
-
-                return local.Expression.GetValue();
-            }
-
-            return this;
-        }
+        return this;
     }
 }

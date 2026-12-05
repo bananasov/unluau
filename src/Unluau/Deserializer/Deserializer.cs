@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Serilog;
+using Unluau.Utilities;
 
 namespace Unluau
 {
@@ -37,7 +38,7 @@ namespace Unluau
             // The rest of the bytecode is the error message
             if (version == 0)
                 throw new DecompilerException(Stage.Deserializer, reader.ReadASCII((int)(reader.Stream.Length - 1)));
-            
+
             // Make sure we have a valid bytecode version (so in range)
             if (version < MinVesion || version > MaxVersion)
                 throw new DecompilerException(Stage.Deserializer, $"Bytecode version mismatch, expected version {MinVesion}...{MaxVersion}, got {version}");
@@ -79,7 +80,7 @@ namespace Unluau
                 // Really stupid check, but Luau seems to have an issue where '\n' is added before 'GetService'.
 /*                if (stringSize == 13 && reader.Peek() == 10)
                     stringSize = reader.ReadInt32Compressed();*/
-                
+
 
                 /*strings.Add(reader.ReadASCII(stringSize));
             }*/
@@ -137,7 +138,7 @@ namespace Unluau
                 //Log.Debug(reader.Stream.Position.ToString());
                 if (typesVersion == 1)
                 {
-                    
+
 
                     if (typesSize > 0 && typesVersion == TypeVersion)
                     {
@@ -196,7 +197,7 @@ namespace Unluau
 
             Log.Debug($"Reading {size} instructions from function prototype body");
 
-            while (instructions.Count < size) 
+            while (instructions.Count < size)
             {
                 Instruction instruction = new Instruction(reader.ReadUInt32(), encoding);
                 OpProperties properties = instruction.GetProperties();
@@ -210,7 +211,7 @@ namespace Unluau
                 if (properties.HasAux)
                     instructions.Add(new Instruction(reader.ReadUInt32()));
             }
-                
+
             return instructions;
         }
 
@@ -234,7 +235,7 @@ namespace Unluau
 
             if (!Enum.IsDefined(typeof(ConstantType), c))
                 throw new DecompilerException(Stage.Deserializer, $"Constant is not defined ({c})");
-            
+
             ConstantType constantType = (ConstantType)c;
 
             switch (constantType)
@@ -291,7 +292,7 @@ namespace Unluau
 
             while (newFunctions.Count < size)
                 newFunctions.Add(reader.ReadInt32Compressed());
-            
+
             return newFunctions;
         }
 

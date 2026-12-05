@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Serilog;
+using Unluau.Utilities;
 
 namespace Unluau
 {
@@ -420,7 +421,7 @@ namespace Unluau
 
                                 expressions.Append(registers.LoadTempRegister(register, new Vararg(), block, Decleration.DeclerationType.Local));
 
-                                // All of the variables need to be referenced more than once so that we don't end up 
+                                // All of the variables need to be referenced more than once so that we don't end up
                                 // printing '...' for each of their references.
                                 registers.GetDeclerationDict()[register].Referenced = 2;
                             }
@@ -510,7 +511,7 @@ namespace Unluau
                         if ((properties.Code == OpCode.JUMPIF || properties.Code == OpCode.JUMPIFNOT) && statement is IfElse)
                         {
                             // These are the two instructions that are always used for `and` and `or` statements.
-                            // We need to check if the register that the unary operator references is the same as 
+                            // We need to check if the register that the unary operator references is the same as
                             // the one being reassigned in the body of the if statement.
                             byte register = instruction.A;
                             IfElse ifElse = (IfElse)statement;
@@ -562,7 +563,7 @@ namespace Unluau
                             switch (captureType)
                             {
                                 case CaptureType.Reference:
-                                    // We can only have reference capture types when creating a new closure. 
+                                    // We can only have reference capture types when creating a new closure.
                                     if (properties.Code == OpCode.DUPCLOSURE)
                                         throw new DecompilerException(Stage.Lifter, $"Invalid reference capture type when duplicating closure");
 
@@ -649,7 +650,7 @@ namespace Unluau
                             else
                                 values.Append(expression);
                         }
-                          
+
                         var loopInstruction = function.Instructions[pc + instruction.D + 1];
 
                         // Make sure we have a FORGLOOP instruction following.
@@ -658,7 +659,7 @@ namespace Unluau
 
                         var varCount = instruction.Code == OpCode.FORGPREP_INEXT ? 2 : function.Instructions[pc + instruction.D + 2].Value;
 
-                        // Load all of the variables with placeholder values at at the third register. The first two are 
+                        // Load all of the variables with placeholder values at at the third register. The first two are
                         // reserved for the VM.
                         for (int count = 1; count <= varCount; count++)
                         {
@@ -702,7 +703,7 @@ namespace Unluau
         private int IsSelf(Expression expression)
         {
             Expression? value = expression?.GetValue();
-    
+
             // Add null check here
             if (value == null)
                 return 0;

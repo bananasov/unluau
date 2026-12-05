@@ -10,6 +10,7 @@ using CommandLine;
 using CommandLine.Text;
 using Serilog;
 using Serilog.Events;
+using Unluau.Utilities;
 
 namespace Unluau.CLI
 {
@@ -76,7 +77,7 @@ namespace Unluau.CLI
             result.WithParsed(RunOptions);
             result.WithNotParsed(errors => HandleParseError(result, errors));
 
-            // Not required for release builds. 
+            // Not required for release builds.
             if (Debugger.IsAttached)
                 Console.ReadKey();
         }
@@ -88,12 +89,12 @@ namespace Unluau.CLI
                 var logConfig = new LoggerConfiguration();
 
                 if (string.IsNullOrEmpty(options.LogFile))
-                    logConfig.WriteTo.Console(options.LogLevel);           
+                    logConfig.WriteTo.Console(options.LogLevel);
                 else
                     logConfig.WriteTo.File(options.OutputFile!, options.LogLevel);
 
                 logConfig.MinimumLevel.Is(options.LogLevel);
-                
+
                 DecompilerOptions decompilerOptions = new DecompilerOptions()
                 {
                     Output = options.OutputFile == null ? new Output() : new Output(File.CreateText(options.OutputFile)),

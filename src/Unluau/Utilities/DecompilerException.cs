@@ -7,29 +7,28 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Unluau
+namespace Unluau.Utilities;
+
+public enum Stage
 {
-    public enum Stage
+    Deserializer,
+    Lifter
+}
+
+public class DecompilerException : Exception
+{
+    public Stage Stage { get; private set; }
+    public DecompilerException() { }
+
+    public DecompilerException(Stage stage, string message)
+        : base(message)
     {
-        Deserializer,
-        Lifter
+        Stage = stage;
     }
 
-    public class DecompilerException : Exception
+    public static void Assert(bool condition, Stage stage)
     {
-        public Stage Stage { get; private set; }
-        public DecompilerException() { }
-
-        public DecompilerException(Stage stage, string message)
-            : base(message)
-        {
-            Stage = stage;
-        }
-
-        public static void Assert(bool condition, Stage stage)
-        {
-            if (!condition)
-                throw new DecompilerException(stage, "Assetation failed");
-        }
+        if (!condition)
+            throw new DecompilerException(stage, "Assetation failed");
     }
 }

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Unluau.Utilities;
 
 namespace Unluau
 {
@@ -21,8 +22,8 @@ namespace Unluau
             throw new DecompilerException(Stage.Deserializer, $"unhandled operation code ({Code})");
         }
 
-        public uint Value { 
-            get { return _value; } 
+        public uint Value {
+            get { return _value; }
         }
 
         public byte A

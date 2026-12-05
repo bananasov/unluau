@@ -2,12 +2,13 @@
 // Licensed under the Apache License, Version 2.0
 
 using System.Linq.Expressions;
+using Unluau.Utilities;
 
 namespace Unluau
 {
     public class BinaryExpression : Expression
     {
-        public enum BinaryOperation 
+        public enum BinaryOperation
         {
             Add,
             Subtract,
@@ -45,7 +46,7 @@ namespace Unluau
                 output.Write("nil");
                 return;
             }
-    
+
             Left.Write(output);
             output.Write($" {BinaryOperationChar(Operation)} ");
             Right.Write(output);

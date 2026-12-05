@@ -4,7 +4,7 @@
 using Unluau.Deserializer.Models;
 using Unluau.Lifter.Expressions;
 using Unluau.Lifter.Statements;
-using static Unluau.Lifter.Decleration;
+using static Unluau.Lifter.Declaration;
 
 namespace Unluau.Lifter;
 
@@ -14,12 +14,12 @@ public class Registers
     public int Top { get; private set; }
     public bool ReassignOccupiedRegisters { get; set; } = false;
 
-    private readonly IDictionary<int, Decleration> declerations;
+    private readonly IDictionary<int, Declaration> declerations;
     private readonly IDictionary<int, Expression> expressions;
     private readonly Namer namer;
     private readonly DecompilerOptions options;
 
-    public Registers(Function function, IDictionary<int, Decleration> declerations, IDictionary<int, Expression> expressions, DecompilerOptions options)
+    public Registers(Function function, IDictionary<int, Declaration> declerations, IDictionary<int, Expression> expressions, DecompilerOptions options)
     {
         Count = function.MaxStackSize;
 
@@ -31,21 +31,21 @@ public class Registers
     }
 
     public Registers(Function function, DecompilerOptions options)
-        : this(function, new Dictionary<int, Decleration>(), new Dictionary<int, Expression>(), options)
+        : this(function, new Dictionary<int, Declaration>(), new Dictionary<int, Expression>(), options)
     { }
 
     public Registers(Registers registers)
     {
         Count = registers.Count;
 
-        declerations = new Dictionary<int,Decleration>(registers.declerations);
+        declerations = new Dictionary<int,Declaration>(registers.declerations);
         expressions = new Dictionary<int, Expression>(registers.expressions);
         options = registers.options;
 
         namer = new Namer(this);
     }
 
-    public void LoadRegister(int register, Expression expression, Block block, int pc, DeclerationType type = DeclerationType.Local)
+    public void LoadRegister(int register, Expression expression, Block block, int pc, DeclarationType type = DeclarationType.Local)
     {
         LocalExpression local = LoadTempRegister(register, expression, block, type);
 
@@ -55,9 +55,9 @@ public class Registers
     }
 
     // Literally just loads a register but doesn't create a local assignment for it. Mainly used for GETVARARGS
-    public LocalExpression LoadTempRegister(int register, Expression expression, Block block, Decleration.DeclerationType type)
+    public LocalExpression LoadTempRegister(int register, Expression expression, Block block, Declaration.DeclarationType type)
     {
-        Decleration decleration = namer.CreateDecleration(register, expression, block, type, !options.VariableNameGuessing);
+        Declaration decleration = namer.CreateDecleration(register, expression, block, type, !options.VariableNameGuessing);
 
         LocalExpression local = new LocalExpression(expression, decleration);
 
@@ -95,13 +95,13 @@ public class Registers
                         // Update the ID of the variable
                         switch (variable.Decleration.Type)
                         {
-                            case DeclerationType.Local:
+                            case DeclarationType.Local:
                                 declerations[variable.Decleration.Register].Id = localsCount++;
                                 break;
-                            case DeclerationType.Upvalue:
+                            case DeclarationType.Upvalue:
                                 declerations[variable.Decleration.Register].Id = upvaluesCount++;
                                 break;
-                            case DeclerationType.Closure:
+                            case DeclarationType.Closure:
                                 declerations[variable.Decleration.Register].Id = closuresCount++;
                                 break;
                         }
@@ -116,13 +116,13 @@ public class Registers
                             // Update the ID of the variable
                             switch (local.Decleration.Type)
                             {
-                                case DeclerationType.Local:
+                                case DeclarationType.Local:
                                     declerations[local.Decleration.Register].Id = localsCount++;
                                     break;
-                                case DeclerationType.Upvalue:
+                                case DeclarationType.Upvalue:
                                     declerations[local.Decleration.Register].Id = upvaluesCount++;
                                     break;
-                                case DeclerationType.Closure:
+                                case DeclarationType.Closure:
                                     declerations[local.Decleration.Register].Id = closuresCount++;
                                     break;
                             }
@@ -140,7 +140,7 @@ public class Registers
 
     public void FreeRegister(int register, Block block)
     {
-        Decleration decleration;
+        Declaration decleration;
 
         if ((decleration = GetDecleration(register, false)) != null)
         {
@@ -158,23 +158,23 @@ public class Registers
 
     public void MoveRegister(int fromRegister, int toRegister)
     {
-        Decleration decleration = GetDecleration(fromRegister);
+        Declaration decleration = GetDecleration(fromRegister);
 
         SetDecleration(toRegister, decleration);
         SetExpression(toRegister, expressions[fromRegister]);
     }
 
-    public IList<Decleration> GetDeclerations()
+    public IList<Declaration> GetDeclerations()
     {
         return declerations.Values.ToList();
     }
 
-    public IDictionary<int, Decleration> GetDeclerationDict()
+    public IDictionary<int, Declaration> GetDeclerationDict()
     {
         return declerations;
     }
 
-    public Decleration GetDecleration(int register, bool reference = true)
+    public Declaration GetDecleration(int register, bool reference = true)
     {
         if (declerations.ContainsKey(register))
         {
@@ -193,7 +193,7 @@ public class Registers
 
     public bool IsEmpty(int register) => !(declerations.ContainsKey(register) && expressions.ContainsKey(register));
 
-    public void SetDecleration(int register, Decleration decleration)
+    public void SetDecleration(int register, Declaration decleration)
     {
         if (declerations.ContainsKey(register))
         {
@@ -205,7 +205,7 @@ public class Registers
 
     public Expression GetExpression(int register, bool reference = true)
     {
-        Decleration decleration = GetDecleration(register, reference);
+        Declaration decleration = GetDecleration(register, reference);
 
         if (expressions.ContainsKey(register))
         {

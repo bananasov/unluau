@@ -3,7 +3,7 @@
 
 using Unluau.Lifter.Expressions;
 using Unluau.Lifter.Statements;
-using static Unluau.Lifter.Decleration;
+using static Unluau.Lifter.Declaration;
 
 namespace Unluau.Lifter;
 
@@ -18,7 +18,7 @@ public class Namer(Registers registers)
 
     private readonly Registers registers = registers;
 
-    public Decleration CreateDecleration(int register, Expression expression, Block block, DeclerationType type, bool isRegular = true)
+    public Declaration CreateDecleration(int register, Expression expression, Block block, DeclarationType type, bool isRegular = true)
     {
         if (isRegular)
             return createRegularDecleration(register, expression, block, type);
@@ -28,7 +28,7 @@ public class Namer(Registers registers)
 
     public void PurifyVariableNames()
     {
-        foreach (KeyValuePair<int, Decleration> declPair in new Dictionary<int, Decleration>(registers.GetDeclerationDict()))
+        foreach (KeyValuePair<int, Declaration> declPair in new Dictionary<int, Declaration>(registers.GetDeclerationDict()))
         {
             if (declPair.Value is null)
                 continue;
@@ -40,24 +40,24 @@ public class Namer(Registers registers)
 
             string realName = name.Split(new string[] { "_v" }, StringSplitOptions.None)[0];
 
-            registers.SetDecleration(declPair.Key, new Decleration(declPair.Value.Register, updateName(realName), declPair.Value.Location));
+            registers.SetDecleration(declPair.Key, new Declaration(declPair.Value.Register, updateName(realName), declPair.Value.Location));
         }
     }
 
-    private Decleration createRegularDecleration(int register, Expression expression, Block block, DeclerationType type)
+    private Declaration createRegularDecleration(int register, Expression expression, Block block, DeclarationType type)
     {
         if (expression is Closure)
-            return new Decleration(register, block.Statements.Count, DeclerationType.Closure);
+            return new Declaration(register, block.Statements.Count, DeclarationType.Closure);
 
-        return new Decleration(register, block.Statements.Count, type);
+        return new Declaration(register, block.Statements.Count, type);
     }
 
-    private Decleration createNamedDecleration(int register, Expression expression, Block block, DeclerationType type)
+    private Declaration createNamedDecleration(int register, Expression expression, Block block, DeclarationType type)
     {
         string? name = getName(expression);
 
         if (name != null)
-            return new Decleration(register, updateName(name), block.Statements.Count);
+            return new Declaration(register, updateName(name), block.Statements.Count);
 
         return createRegularDecleration(register, expression, block, type);
     }

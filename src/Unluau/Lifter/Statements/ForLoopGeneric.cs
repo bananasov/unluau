@@ -5,9 +5,9 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public sealed class ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body) : Statement
+public sealed class ForLoopGeneric(List<Declaration> variables, ExpressionList values, Block body) : Statement
 {
-    public List<Decleration> Variables { get; } = variables;
+    public List<Declaration> Variables { get; } = variables;
     public ExpressionList Values { get; } = values;
     public Block Body { get; } = body;
 

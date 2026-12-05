@@ -30,7 +30,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
         // Note: these values doesn't get cleared after each test in Unluau.Test so we have to do it
         // manually here.
-        Decleration.ResetCounters();
+        Declaration.ResetCounters();
 
         return block;
     }
@@ -408,7 +408,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                             {
                                 int register = instruction.A + i;
 
-                                expressions.Append(registers.LoadTempRegister(register, new Vararg(), block, Decleration.DeclerationType.Local));
+                                expressions.Append(registers.LoadTempRegister(register, new Vararg(), block, Declaration.DeclarationType.Local));
 
                                 // All of the variables need to be referenced more than once so that we don't end up
                                 // printing '...' for each of their references.
@@ -556,7 +556,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
                                     goto case CaptureType.Value;
                                 case CaptureType.Value:
-                                    var type = options.RenameUpvalues ? Decleration.DeclerationType.Upvalue : Decleration.DeclerationType.Local;
+                                    var type = options.RenameUpvalues ? Declaration.DeclarationType.Upvalue : Declaration.DeclarationType.Local;
 
                                     expression = (LocalExpression)registers.GetExpression(capture.B);
                                     expression.Decleration.Type = type;
@@ -624,7 +624,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                 case OpCode.FORGPREP_INEXT:
                 case OpCode.FORGPREP_NEXT:
                     {
-                        List<Decleration> variables = [];
+                        List<Declaration> variables = [];
                         ExpressionList values = new(3);
 
                         // Fill expressions. We are assuming the following register format: generator, state, index
@@ -652,7 +652,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         {
                             int register = count + 2 + instruction.A;
 
-                            registers.LoadTempRegister(register, new NilLiteral(), block, Decleration.DeclerationType.Local);
+                            registers.LoadTempRegister(register, new NilLiteral(), block, Declaration.DeclarationType.Local);
                             variables.Add(registers.GetDecleration(register));
                         }
 
@@ -771,30 +771,30 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return new Registers(function, declerations, expressions, options);
     }
 
-    private static Dictionary<int, Decleration> LoadDeclerations(Function function)
+    private static Dictionary<int, Declaration> LoadDeclerations(Function function)
     {
-        var declerations = new Dictionary<int, Decleration>();
+        var declerations = new Dictionary<int, Declaration>();
 
         if (function.DebugInfo != null)
         {
             // Load the entire debug info into the declerations
             foreach (LocalVariable variable in function.DebugInfo.Locals)
-                declerations[variable.Slot] = new Decleration(variable);
+                declerations[variable.Slot] = new Declaration(variable);
         }
         else
         {
             for (int slot = 0; slot < function.Parameters; slot++)
-                declerations[slot] = new Decleration(slot, "arg" + (slot + 1), 0);
+                declerations[slot] = new Declaration(slot, "arg" + (slot + 1), 0);
         }
 
         return declerations;
     }
 
-    private static Dictionary<int, Expression> LoadExpressions(Dictionary<int, Decleration> declerations)
+    private static Dictionary<int, Expression> LoadExpressions(Dictionary<int, Declaration> declerations)
     {
         var expressions = new Dictionary<int, Expression>();
 
-        foreach (KeyValuePair<int, Decleration> decleration in declerations)
+        foreach (KeyValuePair<int, Declaration> decleration in declerations)
             expressions[decleration.Key] = new LocalExpression(null, decleration.Value);
 
         return expressions;

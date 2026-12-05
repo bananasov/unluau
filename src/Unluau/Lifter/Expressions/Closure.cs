@@ -5,9 +5,9 @@ using Unluau.Lifter.Statements;
 
 namespace Unluau.Lifter.Expressions;
 
-public sealed class Closure(IList<Decleration> arguments, bool hasVararg, Block block, int fId) : Expression
+public sealed class Closure(IList<Declaration> arguments, bool hasVararg, Block block, int fId) : Expression
 {
-    public IList<Decleration> Arguments { get; } = arguments;
+    public IList<Declaration> Arguments { get; } = arguments;
     public bool HasVararg { get; } = hasVararg;
     public Block Block { get; } = block;
     public int FunctionId { get; } = fId;

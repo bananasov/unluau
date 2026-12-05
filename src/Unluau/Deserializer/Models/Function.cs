@@ -6,25 +6,25 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Deserializer.Models;
 
-public class Function
+public sealed class Function
 {
     public int Id { get; set; }
     public byte MaxStackSize { get; set; }
     public byte Parameters { get; set; }
     public byte MaxUpvalues { get; set; }
-    public IList<LocalExpression> Upvalues { get; set; }
+    public IList<LocalExpression> Upvalues { get; set; } = [];
     public bool IsVararg { get; set; }
     public byte Flags { get; set; }
-    public byte[] Types { get; set; }
+    public byte[] Types { get; set; } = [];
     public int LineDefined { get; set; }
-    public string DebugName { get; set; }
-    public IList<Constant> Constants { get; set; }
-    public IList<Instruction> Instructions { get; set; }
-    public IList<int> Functions { get; set; }
+    public string DebugName { get; set; } = string.Empty;
+    public IList<Constant> Constants { get; set; } = [];
+    public IList<Instruction> Instructions { get; set; } = [];
+    public IList<int> Functions { get; set; } = [];
     public LineInfo? LineInfo { get; set; }
     public DebugInfo? DebugInfo { get; set; }
 
-    public IList<Function> GlobalFunctions { get; set; }
+    public IList<Function> GlobalFunctions { get; set; } = [];
 
     public Function GetFunction(int fId)
         => GlobalFunctions[Functions[fId]];
@@ -34,7 +34,7 @@ public class Function
 
     public override string ToString()
     {
-        StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new();
 
         builder.Append($"{Parameters}{(IsVararg ? "+" : string.Empty)} param(s), {MaxStackSize} slot(s), {MaxUpvalues} upvalue(s), {Constants.Count} constant(s), {Functions.Count} function(s)\n");
 
@@ -52,42 +52,44 @@ public class Function
         {
             if (Parameters != 0)
                 builder.Append(", ");
+
             builder.Append("...");
         }
 
-        builder.Append($"){(LineInfo != null ? $" -- line {LineInfo.LineInfoList.First()} through {LineInfo.LineInfoList.Last()}" : string.Empty)}\n");
+        builder.Append($"){(LineInfo is not null ? $" -- line {LineInfo.LineInfoList.First()} through {LineInfo.LineInfoList.Last()}" : string.Empty)}\n");
 
         for (int i = 0; i < Instructions.Count; ++i)
         {
             Instruction instruction = Instructions[i];
+            OpProperties properties = instruction.GetProperties();
 
             builder.Append(i.ToString("000"));
 
-            switch (instruction.GetProperties().Mode)
+            switch (properties.Mode)
             {
                 case OpMode.iABC:
-                    builder.Append(string.Format("   {0, -10}\t {1, 5} {2} {3}\n", instruction.GetProperties().Code.ToString(),
+                    builder.Append(string.Format("   {0, -10}\t {1, 5} {2} {3}\n", properties.Code.ToString(),
                         instruction.A, instruction.B, instruction.C));
                     break;
                 case OpMode.iAD:
-                    builder.Append(string.Format("   {0, -10}\t {1, 5} {2}\n", instruction.GetProperties().Code.ToString(),
+                    builder.Append(string.Format("   {0, -10}\t {1, 5} {2}\n", properties.Code.ToString(),
                         instruction.A, instruction.D));
                     break;
                 case OpMode.iE:
-                    builder.Append(string.Format("   {0, -10}\t {1, 5}\n", instruction.GetProperties().Code.ToString(),
+                    builder.Append(string.Format("   {0, -10}\t {1, 5}\n", properties.Code.ToString(),
                         instruction.E));
                     break;
             }
 
-            if (instruction.GetProperties().HasAux)
+            if (properties.HasAux)
             {
                 builder.Append((i + 1).ToString("000"));
                 builder.Append(string.Format("   {0, -10}\t {1, 5}\n", "   AUX", (int)Instructions[++i].Value));
             }
         }
 
-        if (DebugInfo != null)
-            builder.Append("\n" + DebugInfo.ToString());
+        if (DebugInfo is not null)
+            builder.Append('\n').Append(DebugInfo);
 
         // Display constants
         builder.Append($"\n   constants ({Constants.Count})\n");
@@ -96,8 +98,8 @@ public class Function
         {
             Constant constant = Constants[i];
 
-            var format = string.Format("      {0, -10} {1, -10} {2, -10}", i + 1, constant.Type.ToString().ToLower(), constant);
-            builder.Append(format + "\n");
+            string format = string.Format("      {0, -10} {1, -10} {2, -10}", i + 1, constant.Type.ToString().ToLower(), constant);
+            builder.Append(format).Append('\n');
         }
 
         builder.Append($"end -- function id: {Id}\n");

@@ -5,37 +5,29 @@ using Unluau.Utilities;
 
 namespace Unluau.Deserializer.Models;
 
-public class Instruction(uint value, OpCodeEncoding encoding = OpCodeEncoding.None)
+public sealed class Instruction(uint value, OpCodeEncoding encoding = OpCodeEncoding.None)
 {
-    private readonly uint _value = value;
-    private readonly OpCodeEncoding _encoding = encoding;
+    public uint Value { get; } = value;
 
     public OpProperties GetProperties()
-    {
-        if (OpProperties.Map.TryGetValue(Code, out var properties))
-            return properties;
-
-        throw new DecompilerException(Stage.Deserializer, $"unhandled operation code ({Code})");
-    }
-
-    public uint Value {
-        get { return _value; }
-    }
+        => OpProperties.Map.TryGetValue(Code, out OpProperties? properties)
+            ? properties
+            : throw new DecompilerException(Stage.Deserializer, $"unhandled operation code ({Code})");
 
     public byte A
-        => (byte)((_value >> 8) & 0xFF);
+        => (byte)((Value >> 8) & 0xFF);
 
     public byte B
-        => (byte)((_value >> 16) & 0xFF);
+        => (byte)((Value >> 16) & 0xFF);
 
     public byte C
-        => (byte)((_value >> 24) & 0xFF);
+        => (byte)((Value >> 24) & 0xFF);
 
     public int D
-        => (int)_value >> 16;
+        => (int)Value >> 16;
 
     public int E
-        => (int)_value >> 8;
+        => (int)Value >> 8;
 
     public OpCode Code
     {
@@ -43,15 +35,10 @@ public class Instruction(uint value, OpCodeEncoding encoding = OpCodeEncoding.No
         {
             uint rawCode = Value & 0xFF;
 
-            switch (_encoding)
-            {
-                case OpCodeEncoding.Client:
-                    rawCode *= 203u;
-                    break;
-            }
+            if (encoding is OpCodeEncoding.Client)
+                rawCode *= 203u;
 
             return (OpCode)rawCode;
         }
-        private set { }
     }
 }

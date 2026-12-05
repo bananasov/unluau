@@ -3,21 +3,18 @@
 
 namespace Unluau.Deserializer.Models;
 
-public class LocalVariable
+public sealed class LocalVariable
 {
-    public required string Name { get; set; }
-    public int StartPc { get; set; }
-    public int EndPc { get; set; }
-    public byte Slot { get; set; }
+    public required string Name { get; init; }
+    public int StartPc { get; init; }
+    public int EndPc { get; init; }
+    public byte Slot { get; init; }
 }
 
-public class DebugInfo
+public sealed class DebugInfo
 {
-    public IList<LocalVariable> Locals { get; set; }
-    public IList<string> Upvalues { get; set; }
+    public IList<LocalVariable> Locals { get; set; } = [];
+    public IList<string> Upvalues { get; set; } = [];
 
-    public override string ToString()
-    {
-        return "DebugInfo enabled.";
-    }
+    public override string ToString() => "DebugInfo enabled.";
 }

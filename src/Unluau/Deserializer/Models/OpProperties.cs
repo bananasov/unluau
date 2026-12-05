@@ -394,20 +394,13 @@ public enum OpCodeEncoding
     Studio
 }
 
-public class OpProperties
+public sealed class OpProperties(OpCode code, OpMode mode, bool hasAux = false)
 {
-    public OpCode Code { get; private set; }
-    public OpMode Mode { get; private set; }
-    public bool HasAux { get; private set; }
+    public OpCode Code { get; } = code;
+    public OpMode Mode { get; } = mode;
+    public bool HasAux { get; } = hasAux;
 
-    public OpProperties(OpCode code, OpMode mode, bool hasAux = false)
-    {
-        Code = code;
-        Mode = mode;
-        HasAux = hasAux;
-    }
-
-    public static IDictionary<OpCode, OpProperties> Map = new Dictionary<OpCode, OpProperties>()
+    public static readonly IReadOnlyDictionary<OpCode, OpProperties> Map = new Dictionary<OpCode, OpProperties>
     {
         { OpCode.NOP, new OpProperties(OpCode.NOP, OpMode.None) },
         { OpCode.BREAK, new OpProperties(OpCode.BREAK, OpMode.None) },

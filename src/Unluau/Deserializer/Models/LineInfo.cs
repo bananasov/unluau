@@ -3,9 +3,9 @@
 
 namespace Unluau.Deserializer.Models;
 
-public class LineInfo
+public sealed class LineInfo
 {
-    public byte LineGapLog { get; set; }
-    public IList<byte> LineInfoList { get; set; }
-    public IList<int> AbsLineInfoList { get; set; }
+    public byte LineGapLog { get; init; }
+    public IList<byte> LineInfoList { get; set; } = [];
+    public IList<int> AbsLineInfoList { get; set; } = [];
 }

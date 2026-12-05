@@ -328,9 +328,9 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         }
                         Expression tableValue = ((LocalExpression)table).Expression;
 
-                        if (options.InlineTableDefintions && tableValue is TableLiteral)
+                        if (options.InlineTableDefintions && tableValue is TableLiteral literal)
                         {
-                            TableLiteral tableLiteral = (TableLiteral)tableValue;
+                            TableLiteral tableLiteral = literal;
 
                             if (tableLiteral.MaxEntries > tableLiteral.Entries.Count)
                             {
@@ -701,7 +701,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return 0;
     }
 
-    private static Expression BuildConcat(Registers registers, int from, int to)
+    private static BinaryExpression BuildConcat(Registers registers, int from, int to)
     {
         Expression left = registers.GetExpression(from);
         Expression right = (from + 1) == to ? registers.GetExpression(to) : BuildConcat(registers, from + 1, to);
@@ -709,7 +709,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return new BinaryExpression(left, BinaryExpression.BinaryOperation.Concat, right);
     }
 
-    private Expression GetCondition(Registers registers, Instruction instruction, Instruction aux, IList<Constant> constants, ref bool auxUsed)
+    private static Expression GetCondition(Registers registers, Instruction instruction, Instruction aux, IList<Constant> constants, ref bool auxUsed)
     {
         auxUsed = false;
 
@@ -790,7 +790,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return declerations;
     }
 
-    private static IDictionary<int, Expression> LoadExpressions(IDictionary<int, Decleration> declerations)
+    private static Dictionary<int, Expression> LoadExpressions(Dictionary<int, Decleration> declerations)
     {
         var expressions = new Dictionary<int, Expression>();
 
@@ -800,7 +800,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return expressions;
     }
 
-    private Expression ConstantToExpression(Constant constant)
+    private static Expression ConstantToExpression(Constant constant)
     {
         if (constant is StringConstant constant1)
             return new StringLiteral(constant1.Value);
@@ -833,7 +833,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         throw new DecompilerException(Stage.Lifter, "unexpected constant passed to 'ConstantToExpression'");
     }
 
-    private Expression GetConstantAsGlobal(Constant constant)
+    private static Expression GetConstantAsGlobal(Constant constant)
     {
         Expression expression;
 

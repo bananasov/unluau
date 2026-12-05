@@ -1,36 +1,23 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Unluau.Lifter.Expressions;
-using Unluau.Lifter.Statements;
 
-namespace Unluau
+namespace Unluau.Lifter.Statements;
+
+public class WhileLoop(Expression condition, Block body) : Statement
 {
-    public class WhileLoop : Statement
+    public Expression Condition { get; set; } = condition;
+    public Block Body { get; set; } = body;
+
+    public override void Write(Output output)
     {
-        public Expression Condition { get; set; }
-        public Block Body { get; set; }
+        output.Write("while ");
+        Condition.Write(output);
+        output.WriteLine(" do");
 
-        public WhileLoop(Expression condition, Block body)
-        {
-            Condition = condition;
-            Body = body;
-        }
+        Body.Write(output);
 
-        public override void Write(Output output)
-        {
-            output.Write("while ");
-            Condition.Write(output);
-            output.WriteLine(" do");
-
-            Body.Write(output);
-
-            output.Write("end");
-        }
+        output.Write("end");
     }
 }

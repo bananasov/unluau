@@ -5,18 +5,11 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class IfElse : Statement
+public class IfElse(Expression condition, Block ifBody) : Statement
 {
-    public Expression Condition { get; set; }
-    public Block IfBody { get; set; }
-    public Statement ElseBody { get; set; }
-
-    public IfElse(Expression condition, Block ifBody)
-    {
-        Condition = condition;
-        IfBody = ifBody;
-        ElseBody = null;
-    }
+    public Expression Condition { get; set; } = condition;
+    public Block IfBody { get; set; } = ifBody;
+    public Statement ElseBody { get; set; } = null;
 
     public override void Write(Output output)
     {

@@ -5,21 +5,15 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class Block : Statement
+public class Block(IList<Statement> statements) : Statement
 {
-    public IList<Statement> Statements { get; protected set; }
-    public IDictionary<int, Statement> PcMap { get; protected set; }
+    public IList<Statement> Statements { get; protected set; } = statements;
+    public IDictionary<int, Statement> PcMap { get; protected set; } = new Dictionary<int, Statement>();
 
     private IDictionary<int, Expression> _definitions = new Dictionary<int, Expression>();
 
-    public Block(IList<Statement> statements)
-    {
-        Statements = statements;
-        PcMap = new Dictionary<int, Statement>();
-    }
-
     public Block()
-        : this(new List<Statement>())
+        : this([])
     { }
 
     public override void Write(Output output)
@@ -42,8 +36,7 @@ public class Block : Statement
             value = assignment.Value;
         else if (statement is LocalAssignment local)
             value = local.Value;
-
-        if (value is not null && value is Closure closure)
+        if (value is not null && value is Closure)
         {
 
         }

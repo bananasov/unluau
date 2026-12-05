@@ -5,18 +5,11 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class ForLoopGeneric : Statement
+public class ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body) : Statement
 {
-    public List<Decleration> Variables { get; set; }
-    public ExpressionList Values { get; set; }
-    public Block Body { get; set; }
-
-    public ForLoopGeneric(List<Decleration> variables, ExpressionList values, Block body)
-    {
-        Variables = variables;
-        Values = values;
-        Body = body;
-    }
+    public List<Decleration> Variables { get; set; } = variables;
+    public ExpressionList Values { get; set; } = values;
+    public Block Body { get; set; } = body;
 
     public override void Write(Output output)
     {

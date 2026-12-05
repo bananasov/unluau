@@ -5,16 +5,10 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-internal class RepeatUntil : Statement
+internal class RepeatUntil(Expression condition, Block body) : Statement
 {
-    public Expression Condition { get; set; }
-    public Block Body { get; set; }
-
-    public RepeatUntil(Expression condition, Block body)
-    {
-        Condition = condition;
-        Body = body;
-    }
+    public Expression Condition { get; set; } = condition;
+    public Block Body { get; set; } = body;
 
     public override void Write(Output output)
     {

@@ -5,12 +5,9 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-class StatementExpression : Statement
+class StatementExpression(Expression expression) : Statement
 {
-    public Expression Expression { get; set; }
-
-    public StatementExpression(Expression expression)
-        => Expression = expression;
+    public Expression Expression { get; set; } = expression;
 
     public override void Write(Output output)
     {

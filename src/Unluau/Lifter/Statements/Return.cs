@@ -5,15 +5,12 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class Return : Statement
+public class Return(IList<Expression> expressions) : Statement
 {
-    public IList<Expression> Expressions { get; protected set; }
-
-    public Return(IList<Expression> expressions)
-        => Expressions = expressions;
+    public IList<Expression> Expressions { get; protected set; } = expressions;
 
     public Return()
-        : this(new List<Expression>())
+        : this([])
     { }
 
     public override void Write(Output output)

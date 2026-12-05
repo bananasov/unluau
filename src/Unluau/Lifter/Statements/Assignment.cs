@@ -6,16 +6,10 @@ using Unluau.Lifter.Expressions;
 
 namespace Unluau.Lifter.Statements;
 
-public class Assignment : Statement
+public class Assignment(Expression variable, Expression value) : Statement
 {
-    public Expression Variable { get; private set; }
-    public Expression Value { get; private set; }
-
-    public Assignment(Expression variable, Expression value)
-    {
-        Variable = variable;
-        Value = value;
-    }
+    public Expression Variable { get; private set; } = variable;
+    public Expression Value { get; private set; } = value;
 
     public override void Write(Output output)
     {
@@ -26,12 +20,12 @@ public class Assignment : Statement
             return;
         }
 
-        if (Value is LocalExpression && ((LocalExpression)Value).Expression is Closure)
+        if (Value is LocalExpression expression && expression.Expression is Closure)
         {
             output.Write("function ");
             Variable.Write(output);
 
-            ((LocalExpression)Value).Expression.Write(output);
+            expression.Expression.Write(output);
             output.WriteLine();
         }
         else

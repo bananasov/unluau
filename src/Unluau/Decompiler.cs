@@ -1,13 +1,9 @@
 ﻿// Copyright (c) Valence. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0
 
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 using Serilog;
 using Unluau.Lifter;
+using Unluau.Deserializer;
 
 namespace Unluau
 {
@@ -37,7 +33,7 @@ namespace Unluau
             Log.Logger = options.Logger!;
 
             _options = options;
-            _chunk = new Deserializer(stream, options.Encoding).Deserialize();
+            _chunk = new BytecodeDeserializer(stream, options.Encoding).Deserialize();
 
             Guid = Guid.NewGuid();
         }

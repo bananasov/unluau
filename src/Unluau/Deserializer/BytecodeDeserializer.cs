@@ -4,7 +4,6 @@
 using Serilog;
 using Unluau.Deserializer.Models;
 using Unluau.Deserializer.Reader;
-using Unluau.Lifter.Expressions;
 using Unluau.Utilities;
 
 namespace Unluau.Deserializer;

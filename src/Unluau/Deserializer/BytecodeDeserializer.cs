@@ -98,6 +98,12 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
         Log.Debug($"Reading {size} functions from main bytecode pool");
 
         while (functions.Count < size)
+            if (version >= 12)
+            {
+                // prototype/function size
+                _ = reader.ReadInt32Compressed();
+            }
+
             functions.Add(ReadFunction(functions, strings));
 
         return functions;
@@ -263,6 +269,47 @@ public class BytecodeDeserializer(Stream stream, OpCodeEncoding encoding)
                 return new ClosureConstant(reader.ReadInt32Compressed());
             case ConstantType.Vector:
                 return new VectorConstant(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+            case ConstantType.TableWithConstants:
+            {
+                int entryCount = reader.ReadInt32Compressed();
+                IList<TableConstantEntry> entries = [with(entryCount)];
+
+                while (entries.Count < entryCount)
+                {
+                    Constant key = constants[reader.ReadInt32Compressed()];
+                    int valueIndex = reader.ReadInt32();
+                    Constant? value = valueIndex >= 0 ? constants[valueIndex] : null;
+
+                    entries.Add(new TableConstantEntry(key, value));
+                }
+
+                return new TableWithConstantsConstant(entries);
+            }
+            case ConstantType.ClassShape:
+            {
+                StringConstant name = (StringConstant)constants[reader.ReadInt32Compressed()];
+                byte numPrivateInstanceProps = reader.ReadByte();
+                byte numPrivateStaticProps = reader.ReadByte();
+
+                int numProperties = reader.ReadInt32Compressed();
+                int numMethods = reader.ReadInt32Compressed();
+
+                int publicPropertyCount = numProperties - numPrivateInstanceProps;
+                IList<StringConstant> propertyNames = [with(publicPropertyCount)];
+                while (propertyNames.Count < publicPropertyCount)
+                    propertyNames.Add((StringConstant)constants[reader.ReadInt32Compressed()]);
+
+                int publicMethodCount = numMethods - numPrivateStaticProps;
+                IList<StringConstant> methodNames = [with(publicMethodCount)];
+                while (methodNames.Count < publicMethodCount)
+                    methodNames.Add((StringConstant)constants[reader.ReadInt32Compressed()]);
+
+                return new ClassShapeConstant(name, numPrivateInstanceProps, numPrivateStaticProps, propertyNames, methodNames);
+            }
+            case ConstantType.VectorD:
+                return new VectorDConstant(reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble());
+            case ConstantType.IntegerDeprecated:
+                throw new DecompilerException(Stage.Deserializer, "Integer constants are deprecated and no longer supported");
         }
 
         // Should never happen

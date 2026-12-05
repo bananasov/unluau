@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Serilog;
+using Unluau.Lifter;
 
 namespace Unluau
 {
@@ -43,7 +44,7 @@ namespace Unluau
 
         public void Decompile()
         {
-            Lifter lifter = new Lifter(_chunk, _options);
+            var lifter = new BytecodeLifter(_chunk, _options);
 
             OuterBlock program = lifter.LiftProgram();
 

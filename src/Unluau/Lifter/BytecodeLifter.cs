@@ -164,7 +164,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                             instruction = function.Instructions[pc += instruction.C + 1];
                         }
 
-                        IList<Expression> arguments = new List<Expression>();
+                        IList<Expression> arguments = [];
 
                         Expression callFunction = builtin is null ? registers.GetExpression(instruction.A) : builtin!.Expression;
 
@@ -292,19 +292,19 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     {
                         StringConstant target = (StringConstant)function.GetConstant(++pc);
                         Expression table = registers.GetExpression(instruction.B);
-                        if (table == null || !(table is LocalExpression))
+                        if (table == null || table is not LocalExpression)
                         {
                             // Skip this instruction if table is null or not a LocalExpression
                             break;
                         }
                         Expression tableValue = ((LocalExpression)table).Expression;
 
-                        if (options.InlineTableDefintions && tableValue is TableLiteral)
+                        if (options.InlineTableDefintions && tableValue is TableLiteral literal)
                         {
                             if (((LocalExpression)table).Decleration.Referenced == 1)
                                 tableValue = registers.GetRefExpressionValue(instruction.B);
 
-                            TableLiteral tableLiteral = (TableLiteral)tableValue;
+                            TableLiteral tableLiteral = literal;
 
                             if (tableLiteral.MaxEntries > tableLiteral.Entries.Count)
                             {
@@ -322,7 +322,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     {
                         Expression expression = registers.GetRefExpressionValue(instruction.C), value = registers.GetExpression(instruction.A);
                         Expression table = registers.GetExpression(instruction.B, false);
-                        if (table == null || !(table is LocalExpression))
+                        if (table == null || table is not LocalExpression)
                         {
                             break;
                         }
@@ -450,10 +450,8 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                             // Now we need to take all of the statements created after the inital program counter, and add them to our block.
                             for (int i = pc + nextInstruction.D; i < pc + 1; ++i)
                             {
-                                if (block.PcMap.ContainsKey(i))
+                                if (block.PcMap.TryGetValue(i, out var stmt))
                                 {
-                                    var stmt = block.PcMap[i];
-
                                     block.Statements.Remove(stmt);
                                     block.PcMap.Remove(i);
 
@@ -589,7 +587,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                     }
                 case OpCode.RETURN:
                     {
-                        IList<Expression> expressions = new List<Expression>();
+                        IList<Expression> expressions = [];
 
                         int numArgs = instruction.B > 0 ? instruction.B - 1 : registers.Top - instruction.A + 1;
 
@@ -626,7 +624,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                 case OpCode.FORGPREP_INEXT:
                 case OpCode.FORGPREP_NEXT:
                     {
-                        List<Decleration> variables = new();
+                        List<Decleration> variables = [];
                         ExpressionList values = new(3);
 
                         // Fill expressions. We are assuming the following register format: generator, state, index
@@ -634,7 +632,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         {
                             var expression = registers.GetExpression(register);
 
-                            if (expression is not null && expression.GetValue()! is NilLiteral)
+                            if (expression is not null && expression.GetValue() is NilLiteral)
                                 values.Append(null);
                             else
                                 values.Append(expression);
@@ -689,7 +687,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return block;
     }
 
-    private int IsSelf(Expression expression)
+    private static int IsSelf(Expression expression)
     {
         Expression? value = expression?.GetValue();
 
@@ -703,7 +701,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return 0;
     }
 
-    private Expression BuildConcat(Registers registers, int from, int to)
+    private static Expression BuildConcat(Registers registers, int from, int to)
     {
         Expression left = registers.GetExpression(from);
         Expression right = (from + 1) == to ? registers.GetExpression(to) : BuildConcat(registers, from + 1, to);
@@ -728,8 +726,7 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         if (operation == BinaryExpression.BinaryOperation.CompareGt || operation == BinaryExpression.BinaryOperation.CompareGe)
             return new BinaryExpression(registers.GetExpression((int)aux.Value), operation, registers.GetExpression(instruction.A));
 
-        Expression? right = null;
-
+        Expression? right;
         if (operation == BinaryExpression.BinaryOperation.CompareEq && code != OpCode.JUMPIFEQ)
         {
             if (aux.Value < constants.Count)
@@ -750,10 +747,10 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         else
             right = registers.GetExpression((int)aux.Value);
 
-        return new BinaryExpression(registers.GetExpression(instruction.A), operation, right!);
+        return new BinaryExpression(registers.GetExpression(instruction.A), operation, right);
     }
 
-    private Expression InvertCondition(Expression expression)
+    private static Expression InvertCondition(Expression expression)
     {
         if (expression is UnaryExpression unary)
         {
@@ -768,15 +765,15 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
     private Registers CreateRegisters(Function function)
     {
-        IDictionary<int, Decleration> declerations = LoadDeclerations(function);
-        IDictionary<int, Expression> expressions = LoadExpressions(declerations);
+        var declerations = LoadDeclerations(function);
+        var expressions = LoadExpressions(declerations);
 
         return new Registers(function, declerations, expressions, options);
     }
 
-    private IDictionary<int, Decleration> LoadDeclerations(Function function)
+    private static Dictionary<int, Decleration> LoadDeclerations(Function function)
     {
-        IDictionary<int, Decleration> declerations = new Dictionary<int, Decleration>();
+        var declerations = new Dictionary<int, Decleration>();
 
         if (function.DebugInfo != null)
         {
@@ -793,9 +790,9 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
         return declerations;
     }
 
-    private IDictionary<int, Expression> LoadExpressions(IDictionary<int, Decleration> declerations)
+    private static IDictionary<int, Expression> LoadExpressions(IDictionary<int, Decleration> declerations)
     {
-        IDictionary<int, Expression> expressions = new Dictionary<int, Expression>();
+        var expressions = new Dictionary<int, Expression>();
 
         foreach (KeyValuePair<int, Decleration> decleration in declerations)
             expressions[decleration.Key] = new LocalExpression(null, decleration.Value);
@@ -805,22 +802,22 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
 
     private Expression ConstantToExpression(Constant constant)
     {
-        if (constant is StringConstant)
-            return new StringLiteral(((StringConstant)constant).Value);
+        if (constant is StringConstant constant1)
+            return new StringLiteral(constant1.Value);
 
-        if (constant is NumberConstant)
-            return new NumberLiteral(((NumberConstant)constant).Value);
+        if (constant is NumberConstant constant2)
+            return new NumberLiteral(constant2.Value);
 
-        if (constant is BoolConstant)
-            return new BooleanLiteral(((BoolConstant)constant).Value);
+        if (constant is BoolConstant constant3)
+            return new BooleanLiteral(constant3.Value);
 
         if (constant is NilConstant)
             return new NilLiteral();
 
         if (constant is ImportConstant)
         {
-            ImportConstant import = (ImportConstant)constant;
-            IList<string> names = new List<string>(import.Value.Count);
+            var import = constant as ImportConstant;
+            IList<string> names = [with(import.Value.Count)];
 
             foreach (StringConstant stringConstant in import.Value)
                 names.Add(stringConstant.Value);
@@ -828,10 +825,8 @@ public class BytecodeLifter(Chunk chunk, DecompilerOptions options)
             return new Global(names);
         }
 
-        if (constant is VectorConstant)
+        if (constant is VectorConstant vector)
         {
-            VectorConstant vector = (VectorConstant)constant;
-
             return new VectorLiteral(vector.Value);
         }
 

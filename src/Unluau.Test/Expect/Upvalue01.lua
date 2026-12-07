@@ -2,8 +2,8 @@ local upval0 = {}
 local upval1 = {}
 function f()
    local print_v0 = upval0.print
-   local print_v1 = upval1.print
-   local print_v2 = _ENV.print
+   local print_v0 = upval1.print
+   local print_v1 = _ENV.print
    return print
 end
 

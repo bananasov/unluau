@@ -1,4 +1,4 @@
-﻿for var3 in pairs(t) do
+for var3 in pairs(t) do
    print(var3)
 end
 for var9, var10 in ipairs(t) do

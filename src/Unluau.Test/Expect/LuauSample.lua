@@ -14,17 +14,17 @@ function upval0.addItem(arg1, arg2)
    print(`Item created with name {var0.name}`)
 end
 
-local var29 = {}
-var29.name = "Shoes"
-local var0 = upval0.new(var29)
-local var32 = {}
-var32.name = "Nike"
-var32.stock = 99999
-var32.cost = 50
-var0:addItem(var32)
-local var37 = {}
-var37.name = "Gucci"
-var37.stock = 10
-var37.cost = 500
-var0:addItem(var37)
+local var26 = {}
+var26.name = "Shoes"
+local var1 = upval0.new(var26)
+local var31 = {}
+var31.name = "Nike"
+var31.stock = 99999
+var31.cost = 50
+var1:addItem(var31)
+local var3 = {}
+var3.name = "Gucci"
+var3.stock = 10
+var3.cost = 500
+var1:addItem(var3)
 return upval0

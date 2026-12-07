@@ -201,6 +201,9 @@ public sealed class BytecodeLifter(Chunk chunk, DecompilerOptions options)
                         else
                             registers.LoadRegister(instruction.A, call, block, pc);
 
+                        // The call consumes its arguments so the stack top is now the result register.
+                        registers.SetTop(instruction.A);
+
                         // CALLFB carries a feedback slot in its AUX word.
                         if (properties.Code == OpCode.CALLFB)
                             pc++;

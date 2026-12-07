@@ -14,6 +14,8 @@ public sealed class Registers
     public int Top { get; private set; }
     public bool ReassignOccupiedRegisters { get; set; } = false;
 
+    public void SetTop(int top) => Top = top;
+
     private readonly IDictionary<int, Declaration> declerations;
     private readonly IDictionary<int, Expression> expressions;
     private readonly Namer namer;
@@ -62,7 +64,7 @@ public sealed class Registers
         SetDecleration(register, decleration);
         SetExpression(register, local);
 
-        Top = register;
+        Top = Math.Max(Top, register);
 
         return local;
     }
